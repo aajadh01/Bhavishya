@@ -251,70 +251,55 @@ export const calculateCareerMatches = (profile, discover, assessment, challenge)
   const challengePractical = challenge?.evaluation?.practical || 80;
 
   const scoredCareers = CAREER_DATABASE.map(career => {
-    let score = 50; // base score
+    let score = 50;
 
     if (career.id === 'web-developer') {
-      // High: coding/tech hobby + web interest + logical + practical
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('cod') || h.includes('tech') || h.includes('web') || h.includes('comput'))) matchBonus += 12;
       if (hobbies.some(h => h.includes('photo') || h.includes('design') || h.includes('game'))) matchBonus += 5;
       if (interests.some(i => i.includes('web') || i.includes('app') || i.includes('tech'))) matchBonus += 10;
       if (subjects.some(s => s.includes('comput') || s.includes('sci') || s.includes('math'))) matchBonus += 6;
-      
       score = 48 + matchBonus + (aptLogical * 0.16) + (aptProblem * 0.14) + (skillCreative * 0.08);
     } else if (career.id === 'ui-ux-designer') {
-      // High: photo/art hobby + design interest + creativity + spatial
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('photo') || h.includes('art') || h.includes('draw') || h.includes('design'))) matchBonus += 14;
       if (interests.some(i => i.includes('design') || i.includes('web') || i.includes('art'))) matchBonus += 10;
       if (hobbies.some(h => h.includes('game') || h.includes('cod'))) matchBonus += 4;
-      
       score = 44 + matchBonus + (skillCreative * 0.22) + (aptSpatial * 0.10) + (aptProblem * 0.08);
     } else if (career.id === 'game-developer') {
-      // High: gaming hobby + game design interest + logic + pattern
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('game') || h.includes('gaming'))) matchBonus += 14;
       if (hobbies.some(h => h.includes('cod') || h.includes('comput') || h.includes('robot'))) matchBonus += 6;
       if (interests.some(i => i.includes('game') || i.includes('app') || i.includes('ai'))) matchBonus += 8;
-      
       score = 42 + matchBonus + (aptPattern * 0.14) + (aptLogical * 0.12) + (skillCreative * 0.10);
     } else if (career.id === 'software-developer') {
-      // High: computer science subject + coding + logic + analytical
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('cod') || h.includes('chess') || h.includes('robot'))) matchBonus += 12;
       if (subjects.some(s => s.includes('comput') || s.includes('math') || s.includes('physic'))) matchBonus += 8;
       if (interests.some(i => i.includes('ai') || i.includes('tech') || i.includes('app'))) matchBonus += 8;
-      
       score = 40 + matchBonus + (aptLogical * 0.18) + (aptProblem * 0.16) + (aptNumerical * 0.08);
     } else if (career.id === 'digital-media-creator') {
-      // High: photography hobby + video/media interest + verbal + creativity
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('photo') || h.includes('music') || h.includes('draw') || h.includes('art'))) matchBonus += 14;
       if (interests.some(i => i.includes('market') || i.includes('video') || i.includes('design') || i.includes('media'))) matchBonus += 8;
-      
       score = 38 + matchBonus + (skillCreative * 0.24) + (aptVerbal * 0.12) + (challengePractical * 0.06);
     } else if (career.id === 'sports-technologist') {
-      // High: sports hobby (volleyball/football/cricket) + sports analytics
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('sport') || h.includes('volley') || h.includes('cricket') || h.includes('foot') || h.includes('fitness'))) matchBonus += 16;
       if (interests.some(i => i.includes('sport') || i.includes('analytic') || i.includes('tech'))) matchBonus += 8;
-      
       score = 36 + matchBonus + (aptProblem * 0.12) + (challengePractical * 0.14) + (aptNumerical * 0.08);
     } else if (career.id === 'data-scientist-ai') {
       let matchBonus = 0;
       if (subjects.some(s => s.includes('math') || s.includes('comput') || s.includes('stat'))) matchBonus += 10;
       if (interests.some(i => i.includes('ai') || i.includes('tech') || i.includes('science'))) matchBonus += 8;
-      
       score = 38 + matchBonus + (aptLogical * 0.18) + (aptNumerical * 0.16) + (aptProblem * 0.08);
     } else if (career.id === 'biomedical-engineer') {
       let matchBonus = 0;
       if (subjects.some(s => s.includes('bio') || s.includes('sci') || s.includes('chem'))) matchBonus += 14;
       if (interests.some(i => i.includes('sci') || i.includes('tech') || i.includes('med'))) matchBonus += 8;
-      
       score = 36 + matchBonus + (aptProblem * 0.14) + (aptLogical * 0.12) + (aptNumerical * 0.10);
     }
 
-    // Realistic bounds: 65% to 94%
     const finalMatch = Math.min(94, Math.max(62, Math.round(score)));
 
     const supportingHobbies = (discover?.hobbies || []).filter(h => {
@@ -357,10 +342,8 @@ export const calculateCareerMatches = (profile, discover, assessment, challenge)
     };
   });
 
-  // Sort descending by match percentage and break ties gracefully
   scoredCareers.sort((a, b) => b.matchPercentage - a.matchPercentage);
 
-  // Apply subtle distinct rank decrements if any duplicate matches occur at the top
   for (let i = 1; i < scoredCareers.length; i++) {
     if (scoredCareers[i].matchPercentage >= scoredCareers[i - 1].matchPercentage) {
       scoredCareers[i].matchPercentage = Math.max(60, scoredCareers[i - 1].matchPercentage - (Math.floor(Math.random() * 3) + 2));
@@ -370,23 +353,54 @@ export const calculateCareerMatches = (profile, discover, assessment, challenge)
   return scoredCareers.slice(0, 6);
 };
 
-// 5. Skill Gap Analysis
+// 5. Dynamic Career-Specific Skill Gap Analysis
 export const generateSkillGapAnalysis = (careerId, assessment, challenge) => {
   const career = CAREER_DATABASE.find(c => c.id === careerId) || CAREER_DATABASE[0];
   
-  const userDigital = assessment?.skillScores?.digital || 20;
-  const userProblem = assessment?.aptitudeScores?.problemSolving || 81;
-  const userCreativity = assessment?.skillScores?.creativity || 82;
-  const userComm = assessment?.skillScores?.communication || 65;
+  const aptLogical = assessment?.aptitudeScores?.logical || 75;
+  const aptProblem = assessment?.aptitudeScores?.problemSolving || 75;
+  const aptNumerical = assessment?.aptitudeScores?.numerical || 70;
+  const aptVerbal = assessment?.aptitudeScores?.verbal || 70;
+  const skillCreative = assessment?.skillScores?.creativity || 75;
+  const skillDigital = assessment?.skillScores?.digital || 30;
+  const skillComm = assessment?.skillScores?.communication || 65;
 
-  const skills = [
-    { name: 'HTML/CSS', currentPercentage: 20, requiredPercentage: 75, gap: 55, priority: 'High' },
-    { name: 'JavaScript', currentPercentage: 10, requiredPercentage: 75, gap: 65, priority: 'High' },
-    { name: 'UI Design', currentPercentage: 45, requiredPercentage: 70, gap: 25, priority: 'Medium' },
-    { name: 'Problem Solving', currentPercentage: userProblem, requiredPercentage: 80, gap: Math.max(0, 80 - userProblem), priority: userProblem >= 80 ? 'Low' : 'Medium' },
-    { name: 'Creativity', currentPercentage: userCreativity, requiredPercentage: 75, gap: Math.max(0, 75 - userCreativity), priority: userCreativity >= 75 ? 'Low' : 'Medium' },
-    { name: 'Communication', currentPercentage: userComm, requiredPercentage: 70, gap: Math.max(0, 70 - userComm), priority: userComm >= 70 ? 'Low' : 'Medium' }
-  ];
+  const skills = (career.requiredSkills || []).map((reqSkill) => {
+    const sName = reqSkill.name;
+    const sLower = sName.toLowerCase();
+    const requiredPercentage = reqSkill.required || 75;
+
+    let currentPercentage = 20; // baseline for specialized technical tools
+
+    if (sLower.includes('problem') || sLower.includes('logic') || sLower.includes('algorithm')) {
+      currentPercentage = Math.round((aptProblem * 0.6) + (aptLogical * 0.4));
+    } else if (sLower.includes('math') || sLower.includes('statistic') || sLower.includes('numerical')) {
+      currentPercentage = aptNumerical;
+    } else if (sLower.includes('creativ') || sLower.includes('visual') || sLower.includes('story')) {
+      currentPercentage = skillCreative;
+    } else if (sLower.includes('communi') || sLower.includes('present') || sLower.includes('verbal') || sLower.includes('team')) {
+      currentPercentage = skillComm;
+    } else if (sLower.includes('python') || sLower.includes('javascript') || sLower.includes('html') || sLower.includes('code') || sLower.includes('program')) {
+      currentPercentage = Math.min(40, Math.max(10, Math.round(skillDigital * 0.5)));
+    } else if (sLower.includes('ui') || sLower.includes('design') || sLower.includes('figma') || sLower.includes('edit')) {
+      currentPercentage = Math.min(50, Math.max(25, Math.round(skillCreative * 0.55)));
+    } else if (sLower.includes('sport') || sLower.includes('sensor') || sLower.includes('bio') || sLower.includes('engine')) {
+      currentPercentage = Math.min(45, Math.max(15, Math.round(aptProblem * 0.4)));
+    }
+
+    const gap = Math.max(0, requiredPercentage - currentPercentage);
+    let priority = 'Low';
+    if (gap >= 40) priority = 'High';
+    else if (gap >= 20) priority = 'Medium';
+
+    return {
+      name: sName,
+      currentPercentage,
+      requiredPercentage,
+      gap,
+      priority
+    };
+  });
 
   const topPriorities = skills.filter(s => s.priority === 'High').map(s => s.name);
 
@@ -394,17 +408,169 @@ export const generateSkillGapAnalysis = (careerId, assessment, challenge) => {
     careerId: career.id,
     careerTitle: career.title,
     skills,
-    topPriorities: topPriorities.length ? topPriorities : ['HTML/CSS', 'JavaScript', 'UI Design']
+    topPriorities: topPriorities.length ? topPriorities : skills.slice(0, 2).map(s => s.name)
   };
 };
 
-// 6. Dynamic Personalized Roadmap
+// 6. Dynamic Personalized 4-Level Roadmap Generator
 export const generatePersonalizedRoadmap = (careerId, discover) => {
-  const hobbies = discover?.hobbies || ['Volleyball', 'Photography'];
+  const hobbies = discover?.hobbies || ['Sports', 'Technology'];
   const h1 = hobbies[0] || 'Sports';
-  const h2 = hobbies[1] || 'Photography';
+  const h2 = hobbies[1] || 'Technology';
 
-  return {
+  // Career Specific Roadmap Templates
+  const roadmapsByCareer = {
+    'data-scientist-ai': {
+      careerId: 'data-scientist-ai',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Python & Data Basics',
+          status: 'in_progress',
+          topics: [
+            { id: 'python-basics', title: 'Python Fundamentals & Data Types', summary: 'Variables, loops, lists, and writing your first Python scripts.', completed: false, quizScore: 0 },
+            { id: 'data-collections', title: 'Lists, Dictionaries & Math Ops', summary: 'Organizing collections of information and calculating averages.', completed: false, quizScore: 0 },
+            { id: 'stats-intro', title: 'Intro to Statistics & Probability', summary: 'Understanding mean, median, patterns, and data variance.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Data Analysis & Visualization',
+          status: 'locked',
+          topics: [
+            { id: 'pandas-basics', title: 'Working with Tables & Datasets', summary: 'Filtering, sorting, and cleaning spreadsheet tables with code.', completed: false, quizScore: 0 },
+            { id: 'data-charts', title: 'Creating Visual Charts & Graphs', summary: 'Plotting line charts, bar graphs, and heatmaps for insights.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Machine Learning & Predictions',
+          status: 'locked',
+          topics: [
+            { id: 'ml-concepts', title: 'How AI Learns from Data', summary: 'Supervised vs unsupervised learning and decision trees.', completed: false, quizScore: 0 },
+            { id: 'prediction-models', title: 'Training Your First Classifier', summary: 'Building a predictive model to classify trends accurately.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone AI Project',
+          status: 'locked',
+          topics: [
+            { id: 'ai-capstone-project', title: `Project: AI ${h1} Performance Predictor`, summary: `Train a smart machine learning model to predict ${h1} match outcomes and student stats.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Build an AI ${h1} Analytics & Prediction Model`,
+            description: `Combine Python, dataset analysis, and machine learning to build an intelligent forecasting dashboard!`,
+            features: [
+              `Import real-world ${h1} tournament data`,
+              `Train a machine learning classifier model`,
+              `Generate visual performance forecasts & insight cards`
+            ]
+          }
+        }
+      ]
+    },
+    'ui-ux-designer': {
+      careerId: 'ui-ux-designer',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: UI Design Principles',
+          status: 'in_progress',
+          topics: [
+            { id: 'design-basics', title: 'Visual Hierarchy & Color Theory', summary: 'Color harmony, modern contrast, and typography hierarchy.', completed: false, quizScore: 0 },
+            { id: 'spacing-layout', title: 'Spacing, Grids & Rounded Cards', summary: 'The 8pt grid system, margins, and card layout structure.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: User Research & Wireframing',
+          status: 'locked',
+          topics: [
+            { id: 'user-flows', title: 'User Journey Mapping & Personas', summary: 'Understanding user pain points and designing step-by-step flows.', completed: false, quizScore: 0 },
+            { id: 'wireframing', title: 'Low-Fidelity Screen Wireframes', summary: 'Sketching mobile layouts before adding visual styling.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Figma & Interactive Prototyping',
+          status: 'locked',
+          topics: [
+            { id: 'figma-basics', title: 'Figma Components & Auto-Layout', summary: 'Building reusable button components and responsive frames.', completed: false, quizScore: 0 },
+            { id: 'prototype-animations', title: 'Clickable Prototype Micro-interactions', summary: 'Connecting screens with smooth transitions and tap gestures.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone UI/UX Project',
+          status: 'locked',
+          topics: [
+            { id: 'ui-capstone-project', title: `Project: Modern ${h1} App UI Design`, summary: `Design a complete high-fidelity mobile app interface and prototype for ${h1}.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Design a Complete ${h1} Mobile App in Figma`,
+            description: `Design a professional, modern mobile app from scratch!`,
+            features: [
+              `User research and interactive wireframe flows`,
+              `Modern dark/light UI design system with auto-layout`,
+              `Clickable prototype ready for mobile testing`
+            ]
+          }
+        }
+      ]
+    },
+    'game-developer': {
+      careerId: 'game-developer',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Game Design & 2D Sprites',
+          status: 'in_progress',
+          topics: [
+            { id: 'game-mechanics', title: 'Game Mechanics & Player Controls', summary: 'Inputs, jump physics, boundaries, and level loops.', completed: false, quizScore: 0 },
+            { id: 'sprite-animation', title: '2D Sprites & Animation States', summary: 'Idle, run, jump, and collision hitboxes.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Game Logic & Scripting',
+          status: 'locked',
+          topics: [
+            { id: 'game-scripting', title: 'Game Scripting & Score Systems', summary: 'Variables for health, coins, lives, and high scores.', completed: false, quizScore: 0 },
+            { id: 'enemy-ai', title: 'Enemy AI & Obstacle Spawners', summary: 'Automating enemy patrol paths and random item spawns.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Physics & Audio Polish',
+          status: 'locked',
+          topics: [
+            { id: 'game-physics', title: 'Collisions, Gravity & Particle Effects', summary: 'Explosions, spark effects, and smooth physics.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone Game Project',
+          status: 'locked',
+          topics: [
+            { id: 'game-capstone-project', title: `Project: 2D ${h1} Action Game`, summary: `Build a playable action arcade game featuring ${h1} challenges.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Build an Arcade ${h1} Action Game`,
+            description: `Code a complete playable game from start to victory screen!`,
+            features: [
+              `Smooth player controls and physics`,
+              `Dynamic scoring, sound effects, and powerups`,
+              `Multi-level boss challenge and leaderboard`
+            ]
+          }
+        }
+      ]
+    }
+  };
+
+  // Fallback / Web Developer default
+  const defaultRoadmap = {
     careerId,
     levels: [
       {
@@ -423,23 +589,20 @@ export const generatePersonalizedRoadmap = (careerId, discover) => {
         status: 'locked',
         topics: [
           { id: 'js-basics', title: 'JavaScript Basics & Variables', summary: 'Learn how to make buttons click and calculate scores dynamically.', completed: false, quizScore: 0 },
-          { id: 'forms-buttons', title: 'Forms, Buttons & User Input', summary: 'Capture student registrations and create interactive feedback forms.', completed: false, quizScore: 0 },
-          { id: 'events-logic', title: 'Events & Dynamic Updates', summary: 'Update page content instantly when users interact with elements.', completed: false, quizScore: 0 }
+          { id: 'forms-buttons', title: 'Forms, Buttons & User Input', summary: 'Capture student registrations and create interactive feedback forms.', completed: false, quizScore: 0 }
         ]
       },
       {
         levelNumber: 3,
-        title: 'Level 3: Design & Improve',
+        title: 'Level 3: Modern Layouts & Design',
         status: 'locked',
         topics: [
-          { id: 'ui-ux-fundamentals', title: 'UI/UX Fundamentals & Spacing', summary: 'Modern mobile-first design, rounded cards, and visual hierarchy.', completed: false, quizScore: 0 },
-          { id: 'responsive-design', title: 'Responsive Design & Mobile Layouts', summary: 'Ensure your creations look stunning on phones, tablets, and laptops.', completed: false, quizScore: 0 },
-          { id: 'website-layouts', title: 'Website Layouts & Flexbox/Grid', summary: 'Build multi-column event galleries and dashboards cleanly.', completed: false, quizScore: 0 }
+          { id: 'ui-ux-fundamentals', title: 'Responsive Design & Mobile Layouts', summary: 'Modern mobile-first design, rounded cards, and visual hierarchy.', completed: false, quizScore: 0 }
         ]
       },
       {
         levelNumber: 4,
-        title: 'Level 4: Real Project',
+        title: 'Level 4: Capstone Project',
         status: 'locked',
         topics: [
           { id: 'project-setup', title: `Project: School ${h1} Portal & ${h2} Showcase`, summary: `Build a real-world web portal featuring ${h1} schedule, match results, and ${h2} photo gallery.`, completed: false, quizScore: 0 }
@@ -456,42 +619,121 @@ export const generatePersonalizedRoadmap = (careerId, discover) => {
       }
     ]
   };
+
+  return roadmapsByCareer[careerId] || defaultRoadmap;
 };
 
+// 7. Dynamic Topic Curriculum & Adaptive Quiz Provider
 export const getTopicCurriculum = (topicId) => {
   const topicsMap = {
+    'python-basics': {
+      title: 'Python Fundamentals & Data Types',
+      levelTitle: 'Level 1: Python & Data Basics',
+      lessonContent: `### What is Python?
+Python is the most popular programming language in the world for **Artificial Intelligence, Data Science, and Automation**.
+
+### Key Concepts
+1. **Variables**: Containers for storing data like \`name = "Tanuja"\` or \`score = 95\`.
+2. **Data Types**:
+   - **Strings**: Text enclosed in quotes (\`"AI"\`)
+   - **Integers**: Whole numbers (\`42\`)
+   - **Floats**: Decimal numbers (\`3.14\`)
+   - **Booleans**: \`True\` or \`False\`
+3. **Printing Output**: Use \`print("Hello AI World!")\` to display results.
+
+\`\`\`python
+# Simple Python Script
+student_name = "Tanuja"
+math_score = 92
+print(f"{student_name} scored {math_score}% in Data Analysis!")
+\`\`\``,
+      aiExplanation: `Think of Python like giving step-by-step recipes to a supercomputer. Because Python uses simple English-like syntax, it allows Data Scientists to analyze millions of rows of data in just seconds!`,
+      videos: [
+        {
+          title: 'Python in 100 Seconds',
+          channel: 'Fireship',
+          duration: '2:15',
+          thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&q=80',
+          videoUrl: 'https://www.youtube.com/results?search_query=python+in+100+seconds'
+        },
+        {
+          title: 'Python for Beginners Full Course',
+          channel: 'Programming with Mosh',
+          duration: '15:00',
+          thumbnail: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&q=80',
+          videoUrl: 'https://www.youtube.com/results?search_query=python+for+beginners'
+        }
+      ],
+      practiceQuestions: [
+        'Write a Python variable to store your dream career title and print it.',
+        'What data type would you use to store whether an AI model has finished training?'
+      ],
+      quiz: [
+        {
+          question: 'Which function is used in Python to display output on the screen?',
+          options: ['echo()', 'console.log()', 'print()', 'display()'],
+          correctIndex: 2,
+          explanation: 'print() is the standard built-in Python function to output text to the console.'
+        },
+        {
+          question: 'What data type represents decimal numbers like 98.6 in Python?',
+          options: ['Integer', 'Float', 'String', 'Boolean'],
+          correctIndex: 1,
+          explanation: 'Float (Floating point number) represents numbers with fractional decimal points.'
+        },
+        {
+          question: 'How do you create a comment in Python that the computer ignores?',
+          options: ['// comment', '/* comment */', '# comment', '<!-- comment -->'],
+          correctIndex: 2,
+          explanation: '# denotes single-line comments in Python.'
+        }
+      ]
+    },
+    'data-collections': {
+      title: 'Lists, Dictionaries & Math Ops',
+      levelTitle: 'Level 1: Python & Data Basics',
+      lessonContent: `### Storing Collections in Python
+Data Scientists work with thousands of records at once. Python provides powerful collection structures:
+1. **Lists**: Ordered items like \`scores = [85, 90, 78, 96]\`
+2. **Dictionaries**: Key-value pairs like \`student = {"name": "Tanuja", "city": "Mumbai"}\``,
+      aiExplanation: `A list is like a row of student desks in your classroom where each desk has a number. A dictionary is like a real dictionary where you look up a word (key) to get its definition (value)!`,
+      videos: [
+        {
+          title: 'Python Lists & Dictionaries Explained',
+          channel: 'Corey Schafer',
+          duration: '12:00',
+          thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500&q=80',
+          videoUrl: 'https://www.youtube.com/results?search_query=python+lists+and+dictionaries'
+        }
+      ],
+      practiceQuestions: ['How do you access the first item in a Python list?'],
+      quiz: [
+        {
+          question: 'What is the index number of the very first element in a Python list?',
+          options: ['1', '0', '-1', 'first'],
+          correctIndex: 1,
+          explanation: 'Python uses zero-based indexing, so list[0] accesses the first element.'
+        },
+        {
+          question: 'Which brackets are used to create a Python dictionary with key-value pairs?',
+          options: ['( )', '[ ]', '{ }', '< >'],
+          correctIndex: 2,
+          explanation: 'Curly braces { } define dictionaries in Python.'
+        },
+        {
+          question: 'What operator is used to calculate powers (exponents) in Python?',
+          options: ['^', '**', '^^', 'pow'],
+          correctIndex: 1,
+          explanation: '** (double asterisk) calculates powers in Python (e.g. 2 ** 3 = 8).'
+        }
+      ]
+    },
     'html-basics': {
       title: 'HTML Basics & Page Structure',
       levelTitle: 'Level 1: Web Basics',
       lessonContent: `### What is HTML?
-HTML stands for **HyperText Markup Language**. It is the foundational skeleton of every webpage on the internet.
-
-### Key Building Blocks
-1. **Tags**: HTML uses tags enclosed in angle brackets like \`<h1>\` and \`<p>\`.
-2. **Headings**: \`<h1>\` is the main title, \`<h2>\` is a subtitle, all the way down to \`<h6>\`.
-3. **Paragraphs**: Paragraphs of text are written inside \`<p>\` and \`</p>\`.
-4. **Links**: Anchor tags \`<a href="https://...">Click here</a>\` connect pages together.
-5. **Images**: Display photos with \`<img src="photo.jpg" alt="Description" />\`.
-
-### Structure of an HTML Page
-\`\`\`html
-<!DOCTYPE html>
-<html>
-  <head>
-    <title>My First Website</title>
-  </head>
-  <body>
-    <h1>Welcome to My Portal</h1>
-    <p>Discovering my future with BHAVISHYA!</p>
-  </body>
-</html>
-\`\`\``,
-      aiExplanation: `Think of a webpage like building a house:
-- **HTML** is the brick walls, roof, doors, and rooms (the structure).
-- **CSS** is the paint on the walls, furniture, and lighting (the design).
-- **JavaScript** is the electrical switches and smart appliances (the interactivity).
-
-When you write \`<h1>\`, you are telling the computer: "Hey, this is the most important title on the screen!"`,
+HTML stands for **HyperText Markup Language**. It is the foundational skeleton of every webpage on the internet.`,
+      aiExplanation: `Think of a webpage like building a house: HTML is the walls and rooms, CSS is the paint and styling, and JavaScript is the electrical switches!`,
       videos: [
         {
           title: 'HTML in 100 Seconds',
@@ -499,125 +741,36 @@ When you write \`<h1>\`, you are telling the computer: "Hey, this is the most im
           duration: '2:15',
           thumbnail: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&q=80',
           videoUrl: 'https://www.youtube.com/results?search_query=html+basics+in+100+seconds'
-        },
-        {
-          title: 'HTML Full Course for Beginners',
-          channel: 'freeCodeCamp',
-          duration: '15:00',
-          thumbnail: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&q=80',
-          videoUrl: 'https://www.youtube.com/results?search_query=html+for+beginners+freecodecamp'
         }
       ],
-      practiceQuestions: [
-        'Write an HTML snippet that displays your name as a main heading and your favorite hobby in a paragraph.',
-        'What tag is used to create a clickable web link?'
-      ],
+      practiceQuestions: ['Write an HTML snippet with a heading and paragraph.'],
       quiz: [
         {
-          question: 'Which HTML tag represents the largest and most important heading?',
+          question: 'Which HTML tag represents the largest main heading?',
           options: ['<h6>', '<heading>', '<h1>', '<head>'],
           correctIndex: 2,
           explanation: '<h1> is the top-level main heading on an HTML page.'
         },
         {
-          question: 'What is the correct tag for adding a paragraph of text?',
+          question: 'What is the tag for a paragraph?',
           options: ['<para>', '<p>', '<text>', '<pg>'],
           correctIndex: 1,
           explanation: '<p> is the standard paragraph element in HTML.'
         },
         {
-          question: 'Which attribute specifies the web address for a link in the <a> tag?',
+          question: 'Which attribute sets the link URL in an <a> tag?',
           options: ['src', 'link', 'href', 'url'],
           correctIndex: 2,
           explanation: 'href (Hypertext REFerence) defines the link destination.'
         }
       ]
-    },
-    'css-fundamentals': {
-      title: 'CSS Fundamentals & Styling',
-      levelTitle: 'Level 1: Web Basics',
-      lessonContent: `### What is CSS?
-CSS stands for **Cascading Style Sheets**. It controls the visual aesthetics, colors, typography, spacing, and layout of a website.`,
-      aiExplanation: `CSS turns raw plain text into the beautiful colorful cards you see in the BHAVISHYA app!
-- \`color\` changes text color.
-- \`border-radius\` rounds the corners of your buttons and cards.
-- \`padding\` gives text breathing room so it doesn't touch the borders.`,
-      videos: [
-        {
-          title: 'CSS in 100 Seconds',
-          channel: 'Fireship',
-          duration: '2:20',
-          thumbnail: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=500&q=80',
-          videoUrl: 'https://www.youtube.com/results?search_query=css+in+100+seconds'
-        }
-      ],
-      practiceQuestions: [
-        'How do you make the background color of a container white and its corners rounded by 16px?'
-      ],
-      quiz: [
-        {
-          question: 'Which CSS property is used to change the background color of an element?',
-          options: ['color', 'bgcolor', 'background-color', 'canvas-color'],
-          correctIndex: 2,
-          explanation: 'background-color specifies the background fill of an element.'
-        },
-        {
-          question: 'How do you create rounded corners on modern web cards?',
-          options: ['corner-curve', 'border-radius', 'round-edge', 'border-curve'],
-          correctIndex: 1,
-          explanation: 'border-radius rounds the edges of elements.'
-        },
-        {
-          question: 'What property creates space inside a card around its text?',
-          options: ['margin', 'padding', 'spacing', 'gap'],
-          correctIndex: 1,
-          explanation: 'padding adds inner spacing between the content and border.'
-        }
-      ]
-    },
-    'first-webpage': {
-      title: 'Build Your First Webpage',
-      levelTitle: 'Level 1: Web Basics',
-      lessonContent: `### Hands-on Webpage Construction
-Combine HTML structure with CSS styling to build a complete profile card with your favorite sports and creative hobbies!`,
-      aiExplanation: `Great developers learn by building real projects. Today you will combine <h1>, <p>, <img>, and modern CSS classes to build a live showcase.`,
-      videos: [
-        {
-          title: 'Build Your First Website - Beginner Tutorial',
-          channel: 'Traversy Media',
-          duration: '20:00',
-          thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500&q=80',
-          videoUrl: 'https://www.youtube.com/results?search_query=build+first+website+for+beginners'
-        }
-      ],
-      practiceQuestions: ['Assemble a complete <html> document containing a header, bio section, and hobbies list.'],
-      quiz: [
-        {
-          question: 'Where should you place metadata like page title and stylesheet links in HTML?',
-          options: ['<body>', '<head>', '<footer>', '<main>'],
-          correctIndex: 1,
-          explanation: 'The <head> section contains metadata, title, and external stylesheets.'
-        },
-        {
-          question: 'Which tag is used to display an image on a webpage?',
-          options: ['<picture>', '<src>', '<img>', '<photo>'],
-          correctIndex: 2,
-          explanation: '<img> is the standard self-closing HTML tag for images.'
-        },
-        {
-          question: 'What is the standard entry file name for a website homepage?',
-          options: ['home.html', 'main.html', 'index.html', 'start.html'],
-          correctIndex: 2,
-          explanation: 'Web servers default to loading index.html as the primary homepage.'
-        }
-      ]
     }
   };
 
-  return topicsMap[topicId] || topicsMap['html-basics'];
+  return topicsMap[topicId] || topicsMap['python-basics'];
 };
 
-// 7. Live AI Mentor Chat (Gemini 2.5 / Context-Aware Engine)
+// 8. Live AI Mentor Chat (Gemini 2.5 / Context-Aware Engine)
 export const answerMentorChat = async (studentQuery, profile, careerTitle, currentTopic, progress) => {
   const query = (studentQuery || '').toLowerCase();
   const name = profile?.fullName || 'friend';
@@ -629,19 +782,24 @@ export const answerMentorChat = async (studentQuery, profile, careerTitle, curre
     try {
       const prompt = `You are the friendly, encouraging AI Mentor in BHAVISHYA platform for Indian school students.
 Student: ${name} (${classLevel})
-Aspiring Career: ${careerTitle || 'Web Developer'}
-Current Topic: ${currentTopic || 'HTML Basics'}
+Aspiring Career: ${careerTitle || 'AI & Data Scientist'}
+Current Topic: ${currentTopic || 'Python Fundamentals'}
 Interests: ${hobbies}
 
 Student Query: "${studentQuery}"
 
 Reply in 2-3 warm, class-appropriate sentences with emojis. If explaining tech, use simple real-world analogies.`;
 
-      const response = await gemini.models.generateContent({
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('AI request timeout')), 3000)
+      );
+
+      const aiPromise = gemini.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt
       });
 
+      const response = await Promise.race([aiPromise, timeoutPromise]);
       if (response.text) {
         return response.text.trim();
       }
@@ -652,21 +810,13 @@ Reply in 2-3 warm, class-appropriate sentences with emojis. If explaining tech, 
 
   // Contextual Mentor fallback
   if (query.includes('what should i learn') || query.includes('start') || query.includes('today')) {
-    return `Hi ${name}! Since you are in ${classLevel} working toward becoming a **${careerTitle || 'Web Developer'}**, I recommend starting with **HTML Basics & Page Structure** in Level 1. It only takes about 15 minutes and will let you build your very first live webpage! 🚀`;
+    return `Hi ${name}! Since you are aspiring to become an **${careerTitle || 'AI & Data Scientist'}**, I recommend starting with **${currentTopic || 'Python Fundamentals'}** in Level 1. It only takes 15 minutes and will give you the foundational tools to start analyzing real data! 🚀`;
   }
 
   if (query.includes('project idea') || query.includes('project')) {
     const hobby = (profile?.favoriteSubjects?.[0] || 'Sports');
-    return `Here is a fun project idea tailored for you, ${name}: Build a **School ${hobby} Tournament & Photo Showcase** website! You can display upcoming matches, team standings, and a photo gallery of top players. Would you like a step-by-step outline?`;
+    return `Here is a fun project idea tailored for you, ${name}: Build an **AI ${hobby} Performance Predictor**! You can analyze player match stats and predict future outcomes. Would you like a step-by-step breakdown? 💡`;
   }
 
-  if (query.includes('why is this skill important') || query.includes('important')) {
-    return `Great question! Skills like HTML, CSS, and Problem Solving are like digital superpowers. They allow you to transform any creative idea into a real website that people all around the world can use on their phones! 💡`;
-  }
-
-  if (query.includes('html') || query.includes('tag')) {
-    return `HTML tags are like labeled containers. For example, \`<h1>\` creates a big bold heading, \`<p>\` holds a regular paragraph of text, and \`<a>\` creates a clickable link to another page. Try creating a heading with your own name! ✨`;
-  }
-
-  return `Great question, ${name}! In ${careerTitle || 'Web Development'}, breaking problems down into small steps is the key. Keep exploring your roadmap topics, try out the practice quizzes, and remember I am always here to explain any concept! 🌟`;
+  return `Great question, ${name}! In ${careerTitle || 'AI & Data Science'}, understanding the core patterns step-by-step is the key. Keep exploring your roadmap topics, try out the practice quizzes, and remember I am always here to guide you! 🌟`;
 };

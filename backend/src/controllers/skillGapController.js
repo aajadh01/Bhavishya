@@ -4,28 +4,24 @@ import { generateSkillGapAnalysis } from '../services/aiEngine.js';
 export const getOrGenerateSkillGap = async (req, res) => {
   try {
     const { careerId } = req.params;
-    const targetCareerId = careerId || 'web-developer';
+    const targetCareerId = careerId || 'data-scientist-ai';
 
-    let skillGapDoc = await SkillGap.findOne({ userId: req.userId, careerId: targetCareerId });
+    const assessment = await AssessmentResult.findOne({ userId: req.userId });
+    const challenge = await Challenge.findOne({ userId: req.userId });
 
-    if (!skillGapDoc) {
-      const assessment = await AssessmentResult.findOne({ userId: req.userId });
-      const challenge = await Challenge.findOne({ userId: req.userId });
-
-      const gapData = generateSkillGapAnalysis(targetCareerId, assessment, challenge);
-      skillGapDoc = await SkillGap.findOneAndUpdate(
-        { userId: req.userId, careerId: targetCareerId },
-        {
-          $set: {
-            careerTitle: gapData.careerTitle,
-            skills: gapData.skills,
-            topPriorities: gapData.topPriorities,
-            updatedAt: new Date()
-          }
-        },
-        { new: true, upsert: true }
-      );
-    }
+    const gapData = generateSkillGapAnalysis(targetCareerId, assessment, challenge);
+    const skillGapDoc = await SkillGap.findOneAndUpdate(
+      { userId: req.userId, careerId: targetCareerId },
+      {
+        $set: {
+          careerTitle: gapData.careerTitle,
+          skills: gapData.skills,
+          topPriorities: gapData.topPriorities,
+          updatedAt: new Date()
+        }
+      },
+      { new: true, upsert: true }
+    );
 
     return res.json({ success: true, skillGap: skillGapDoc });
   } catch (error) {

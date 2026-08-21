@@ -1,28 +1,24 @@
-import { Roadmap, DiscoverProfile, JourneyState } from '../models/schemas.js';
+import { Roadmap, DiscoverProfile } from '../models/schemas.js';
 import { generatePersonalizedRoadmap } from '../services/aiEngine.js';
 
 export const getOrGenerateRoadmap = async (req, res) => {
   try {
     const { careerId } = req.params;
-    const targetCareerId = careerId || 'web-developer';
+    const targetCareerId = careerId || 'data-scientist-ai';
 
-    let roadmapDoc = await Roadmap.findOne({ userId: req.userId, careerId: targetCareerId });
+    const discover = await DiscoverProfile.findOne({ userId: req.userId });
+    const generated = generatePersonalizedRoadmap(targetCareerId, discover);
 
-    if (!roadmapDoc) {
-      const discover = await DiscoverProfile.findOne({ userId: req.userId });
-      const generated = generatePersonalizedRoadmap(targetCareerId, discover);
-
-      roadmapDoc = await Roadmap.findOneAndUpdate(
-        { userId: req.userId, careerId: targetCareerId },
-        {
-          $set: {
-            levels: generated.levels,
-            updatedAt: new Date()
-          }
-        },
-        { new: true, upsert: true }
-      );
-    }
+    const roadmapDoc = await Roadmap.findOneAndUpdate(
+      { userId: req.userId, careerId: targetCareerId },
+      {
+        $set: {
+          levels: generated.levels,
+          updatedAt: new Date()
+        }
+      },
+      { new: true, upsert: true }
+    );
 
     return res.json({ success: true, roadmap: roadmapDoc });
   } catch (error) {
