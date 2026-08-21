@@ -1,27 +1,38 @@
 import { MentorMessage, StudentProfile, JourneyState, LearningProgress } from '../models/schemas.js';
 import { answerMentorChat } from '../services/aiEngine.js';
+import { CAREER_DATABASE } from '../services/curatedCareers.js';
 
 export const getMentorHistory = async (req, res) => {
   try {
-    let history = await MentorMessage.findOne({ userId: req.userId });
-    if (!history) {
-      const profile = await StudentProfile.findOne({ userId: req.userId });
-      const name = profile?.fullName || 'there';
+    const journey = await JourneyState.findOne({ userId: req.userId });
+    const careerId = journey?.selectedCareerId || 'data-scientist-ai';
+    const career = CAREER_DATABASE.find(c => c.id === careerId) || CAREER_DATABASE[0];
+    const careerTitle = career.title;
 
-      history = await MentorMessage.create({
-        userId: req.userId,
-        messages: [
-          {
-            id: 'msg_init',
-            sender: 'mentor',
-            text: `Hi ${name}! 👋 I'm your BHAVISHYA AI Mentor. Ask me anything about coding, web development, subject choices, or your future career roadmap!`,
-            timestamp: new Date()
+    let history = await MentorMessage.findOne({ userId: req.userId });
+    if (!history || (history.messages || []).length === 0) {
+      const profile = await StudentProfile.findOne({ userId: req.userId });
+      const name = profile?.fullName ? profile.fullName.split(' ')[0] : 'there';
+
+      history = await MentorMessage.findOneAndUpdate(
+        { userId: req.userId },
+        {
+          $set: {
+            messages: [
+              {
+                id: 'msg_init',
+                sender: 'mentor',
+                text: `Hi ${name}! 👋 I'm your BHAVISHYA AI Mentor. Ask me anything about ${careerTitle}, required skills, subjects, or your personalized learning roadmap!`,
+                timestamp: new Date()
+              }
+            ]
           }
-        ]
-      });
+        },
+        { upsert: true, new: true }
+      );
     }
 
-    return res.json({ success: true, messages: history.messages });
+    return res.json({ success: true, messages: history.messages, careerTitle, careerId });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -34,9 +45,15 @@ export const sendMentorMessage = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Message text is required.' });
     }
 
-    const profile = await StudentProfile.findOne({ userId: req.userId });
-    const journey = await JourneyState.findOne({ userId: req.userId });
-    const progress = await LearningProgress.findOne({ userId: req.userId });
+    const [profile, journey, progress] = await Promise.all([
+      StudentProfile.findOne({ userId: req.userId }),
+      JourneyState.findOne({ userId: req.userId }),
+      LearningProgress.findOne({ userId: req.userId })
+    ]);
+
+    const careerId = journey?.selectedCareerId || 'data-scientist-ai';
+    const career = CAREER_DATABASE.find(c => c.id === careerId) || CAREER_DATABASE[0];
+    const careerTitle = career.title;
 
     const userMsg = {
       id: `msg_u_${Date.now()}`,
@@ -48,8 +65,8 @@ export const sendMentorMessage = async (req, res) => {
     const mentorReplyText = await answerMentorChat(
       text,
       profile,
-      journey?.selectedCareerId === 'ui-ux-designer' ? 'UI/UX Design' : 'Web Development',
-      progress?.openedLessons?.[0] || 'HTML Basics',
+      careerTitle,
+      progress?.openedLessons?.[0] || 'Foundational Concepts',
       progress
     );
 
@@ -61,19 +78,15 @@ export const sendMentorMessage = async (req, res) => {
     };
 
     let history = await MentorMessage.findOne({ userId: req.userId });
-    if (!history) {
-      history = await MentorMessage.create({
-        userId: req.userId,
-        messages: [userMsg, mentorMsg]
-      });
-    } else {
-      history.messages.push(userMsg);
-      history.messages.push(mentorMsg);
-      await MentorMessage.findOneAndUpdate(
-        { userId: req.userId },
-        { $set: { messages: history.messages } }
-      );
-    }
+    const currentMsgs = history?.messages || [];
+    currentMsgs.push(userMsg);
+    currentMsgs.push(mentorMsg);
+
+    await MentorMessage.findOneAndUpdate(
+      { userId: req.userId },
+      { $set: { messages: currentMsgs } },
+      { upsert: true, new: true }
+    );
 
     return res.json({
       success: true,

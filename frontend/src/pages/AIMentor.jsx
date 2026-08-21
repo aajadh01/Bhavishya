@@ -14,14 +14,16 @@ export const AIMentor = () => {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
+  const [careerTitle, setCareerTitle] = useState('Career Guidance');
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
     const fetchHistory = async () => {
       try {
         const res = await api.get('/mentor/history');
-        if (res.data.success && res.data.messages) {
-          setMessages(res.data.messages);
+        if (res.data.success) {
+          if (res.data.messages) setMessages(res.data.messages);
+          if (res.data.careerTitle) setCareerTitle(res.data.careerTitle);
         }
       } catch (err) {
         console.error('Mentor fetch error:', err);
@@ -60,12 +62,27 @@ export const AIMentor = () => {
     }
   };
 
-  const starterPrompts = [
-    'Explain HTML tags',
-    'What should I learn today?',
-    'Give me a project idea',
-    'Why is this skill important?'
-  ];
+  const getStarterPrompts = (career) => {
+    const c = (career || '').toLowerCase();
+    if (c.includes('data') || c.includes('ai')) {
+      return ['Explain Python variables', 'What should I learn today?', 'Give me an AI project idea', 'Why is Data Science in demand?'];
+    }
+    if (c.includes('photo') || c.includes('media')) {
+      return ['Explain Rule of Thirds', 'What is Aperture & ISO?', 'What should I learn today?', 'Give me a photo project idea'];
+    }
+    if (c.includes('design') || c.includes('ui')) {
+      return ['Explain Figma Auto-layout', 'What should I learn today?', 'Give me an app design idea', 'Why is UI/UX important?'];
+    }
+    if (c.includes('game')) {
+      return ['Explain 2D Physics & Sprites', 'What should I learn today?', 'Give me a game project idea', 'How do game engines work?'];
+    }
+    if (c.includes('sport')) {
+      return ['Explain Match Video Analytics', 'What should I learn today?', 'Give me a sports data project idea', 'How do wearable sensors work?'];
+    }
+    return ['What should I learn today?', 'Give me a project idea', 'Explain key fundamentals', 'Why is this skill important?'];
+  };
+
+  const starterPrompts = getStarterPrompts(careerTitle);
 
   return (
     <div className="flex flex-col h-[650px] p-4">
@@ -83,7 +100,7 @@ export const AIMentor = () => {
             </p>
           </div>
         </div>
-        <Badge variant="purple">Web Development</Badge>
+        <Badge variant="purple">{careerTitle}</Badge>
       </div>
 
       {/* Suggested Prompt Chips matching Screen 13 */}
@@ -108,60 +125,76 @@ export const AIMentor = () => {
           return (
             <div
               key={msg.id || idx}
-              className={`flex items-end gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}
+              className={`flex items-start gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
             >
-              {!isUser && (
-                <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] shrink-0 mb-1">
-                  🤖
-                </div>
-              )}
-
               <div
-                className={`max-w-[82%] p-3 rounded-2xl text-xs leading-relaxed ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0 font-bold ${
                   isUser
-                    ? 'bg-indigo-600 text-white rounded-br-none shadow-sm'
-                    : 'bg-white text-slate-800 border border-slate-200 rounded-bl-none shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-sm'
                 }`}
               >
-                {msg.text}
+                {isUser ? (user?.name ? user.name[0].toUpperCase() : 'U') : '🤖'}
               </div>
 
-              {isUser && (
-                <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] shrink-0 mb-1 font-bold">
-                  {user?.name ? user.name[0].toUpperCase() : 'U'}
+              <div
+                className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm ${
+                  isUser
+                    ? 'bg-indigo-600 text-white rounded-tr-none'
+                    : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-none font-medium'
+                }`}
+              >
+                <div className="whitespace-pre-wrap">{msg.text}</div>
+                <div
+                  className={`text-[9px] mt-1 text-right ${
+                    isUser ? 'text-indigo-200' : 'text-slate-400'
+                  }`}
+                >
+                  {msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now'}
                 </div>
-              )}
+              </div>
             </div>
           );
         })}
 
         {sending && (
-          <div className="flex items-center gap-2 text-slate-400 text-xs py-1">
-            <div className="w-5 h-5 rounded-full bg-indigo-100 flex items-center justify-center animate-spin">
-              <Sparkles className="w-3 h-3 text-indigo-600" />
+          <div className="flex items-start gap-2.5">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xs shadow-sm">
+              🤖
             </div>
-            <span>AI Mentor is thinking...</span>
+            <div className="bg-slate-50 border border-slate-200 text-slate-500 rounded-2xl rounded-tl-none px-3.5 py-2 text-xs flex items-center gap-1.5 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.2s]"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.4s]"></span>
+            </div>
           </div>
         )}
+
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Box */}
+      {/* Input Composer matching Screen 13 */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           handleSend();
         }}
-        className="pt-2 flex gap-2"
+        className="pt-2 border-t border-slate-100 flex items-center gap-2"
       >
         <input
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
-          placeholder="Ask anything..."
-          className="flex-1 px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
+          placeholder={`Ask about ${careerTitle}, skills, projects...`}
+          className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition outline-none"
         />
-        <Button type="submit" size="md" icon={Send} disabled={!inputText.trim() || sending}>
+        <Button
+          type="submit"
+          disabled={!inputText.trim() || sending}
+          size="sm"
+          icon={Send}
+          className="px-3.5 py-2.5 rounded-xl shadow-md shadow-indigo-100"
+        >
           Send
         </Button>
       </form>

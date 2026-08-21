@@ -952,18 +952,48 @@ HTML is the foundation of all websites on the internet.`,
 
 // 8. Live AI Mentor Chat (Context-Aware Engine)
 export const answerMentorChat = async (studentQuery, profile, careerTitle, currentTopic, progress) => {
-  const query = (studentQuery || '').toLowerCase();
-  const name = profile?.fullName || 'friend';
-  const classLevel = profile?.classLevel || '9th Standard';
-  const hobbies = (profile?.favoriteSubjects || []).join(', ') || 'your interests';
+  const query = (studentQuery || '').trim().toLowerCase();
+  const name = profile?.fullName ? profile.fullName.split(' ')[0] : 'friend';
+  const targetCareer = careerTitle || 'AI & Data Science';
 
-  if (query.includes('what should i learn') || query.includes('start') || query.includes('today')) {
-    return `Hi ${name}! Since your target career is **${careerTitle || 'Digital Media & Photography'}**, I recommend exploring **${currentTopic || 'Level 1 Foundations'}**! It only takes 15 minutes and will give you hands-on practical mastery! 🚀`;
+  // 1. Greetings (hello, hi, hey, greetings, good morning)
+  if (
+    query === 'hi' || query === 'hii' || query === 'hiii' || query === 'hello' ||
+    query === 'hey' || query === 'heyy' || query.startsWith('good morning') ||
+    query.startsWith('good afternoon') || query.startsWith('good evening')
+  ) {
+    return `Hello ${name}! 👋 How can I help you today on your **${targetCareer}** journey? Feel free to ask about foundational topics, project ideas, skill gaps, or subject choices! 🚀`;
   }
 
-  if (query.includes('project idea') || query.includes('project')) {
-    return `Here is a customized project idea for you, ${name}: Create a **Digital Storytelling & Showcase Portfolio** for your favorite hobbies! Would you like a step-by-step breakdown? 💡`;
+  // 2. What should I learn / start
+  if (query.includes('what should i learn') || query.includes('start') || query.includes('today') || query.includes('where to begin')) {
+    return `Hi ${name}! For **${targetCareer}**, I recommend starting with **${currentTopic || 'Level 1: Core Foundations'}** on your roadmap! Each interactive lesson takes just 10–15 minutes and includes an AI analogy, video guide, and quiz! 🌟`;
   }
 
-  return `Great question, ${name}! In ${careerTitle || 'this career'}, practicing real-world creative projects and learning the tools step-by-step is the key. Keep exploring your roadmap topics, try out the practice quizzes, and remember I am always here to guide you! 🌟`;
+  // 3. Project ideas
+  if (query.includes('project') || query.includes('idea') || query.includes('capstone')) {
+    return `Here is a fun project idea tailored for **${targetCareer}**, ${name}: Build a **Personalized Showcase & Interactive Portfolio** connecting your favorite hobbies! Would you like a step-by-step feature checklist for it? 💡`;
+  }
+
+  // 4. Why is this skill / career important
+  if (query.includes('why') || query.includes('importance') || query.includes('scope') || query.includes('salary') || query.includes('future')) {
+    return `Great question! **${targetCareer}** is experiencing high demand in India and globally. Developing practical hands-on skills now gives you a massive head-start for university entrance, hackathons, and high-impact industry roles! 📈`;
+  }
+
+  // 5. Explanations (HTML, Python, Camera, Design, etc.)
+  if (query.includes('python')) {
+    return `Python is the #1 language for Data Science and AI because of its simple English-like syntax and powerful libraries like Pandas and TensorFlow! 🐍`;
+  }
+  if (query.includes('html') || query.includes('tag')) {
+    return `HTML tags are like labeled building blocks for web pages (e.g. <h1> for headings, <p> for text, <a> for links). They tell the browser how to structure content! 🧱`;
+  }
+  if (query.includes('photo') || query.includes('camera') || query.includes('iso') || query.includes('aperture')) {
+    return `In Photography, aperture controls background blur (depth of field), shutter speed freezes fast action, and ISO boosts light sensitivity! 📸`;
+  }
+  if (query.includes('figma') || query.includes('ui') || query.includes('design')) {
+    return `UI/UX design is all about clarity and ease-of-use. Using an 8pt grid, high-contrast colors, and consistent typography makes digital apps intuitive! 🎨`;
+  }
+
+  // General helpful response
+  return `That's a thoughtful point, ${name}! In **${targetCareer}**, combining creative curiosity with regular hands-on practice is the secret to mastery. Keep exploring your roadmap topics, try out the practice quizzes, and feel free to ask me anything anytime! 🌟`;
 };
