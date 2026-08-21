@@ -57,11 +57,13 @@ export const Login = () => {
 
   return (
     <div className="p-6 flex flex-col justify-center min-h-[750px]">
-      {/* Brand Header */}
+      {/* Brand Header with Official BHAVISHYA Logo */}
       <div className="text-center mb-6">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-500 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-indigo-200">
-          <Sparkles className="w-8 h-8" />
-        </div>
+        <img
+          src="/logo.png"
+          alt="BHAVISHYA Official Logo"
+          className="w-24 h-24 object-contain mx-auto mb-2 drop-shadow-sm"
+        />
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight font-heading">
           BHAVISHYA
         </h1>

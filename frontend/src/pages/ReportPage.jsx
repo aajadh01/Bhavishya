@@ -66,9 +66,11 @@ export const ReportPage = () => {
         {/* Report Top Header */}
         <div className="border-b-2 border-indigo-600 pb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm">
-              ✨
-            </div>
+            <img
+              src="/logo.png"
+              alt="BHAVISHYA Logo"
+              className="w-8 h-8 object-contain"
+            />
             <div>
               <h1 className="text-base font-black text-slate-900 font-heading tracking-tight">
                 BHAVISHYA

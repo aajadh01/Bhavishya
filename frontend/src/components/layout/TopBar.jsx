@@ -30,10 +30,12 @@ export const TopBar = ({ title, showBack = true, onBack }) => {
             <ChevronLeft className="w-5 h-5" />
           </button>
         )}
-        <div className="flex items-center gap-2" onClick={() => !isAuthPage && navigate('/profile')}>
-          <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-300">
-            <Sparkles className="w-4 h-4" />
-          </div>
+        <div className="flex items-center gap-2 cursor-pointer" onClick={() => !isAuthPage && navigate('/profile')}>
+          <img
+            src="/logo.png"
+            alt="BHAVISHYA Logo"
+            className="w-8 h-8 object-contain"
+          />
           <div>
             <h1 className="text-sm font-extrabold tracking-tight text-slate-900 leading-tight font-heading">
               BHAVISHYA
