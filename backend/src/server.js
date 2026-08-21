@@ -27,8 +27,8 @@ app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 // Static uploads directory
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Health Check
-app.get('/api/health', (req, res) => {
+// Health Check (Supports both /api/health and /health)
+app.get(['/api/health', '/health'], (req, res) => {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
@@ -36,8 +36,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API Routes
+// API Routes (Mount on both /api and root / for maximum URL compatibility)
 app.use('/api', apiRoutes);
+app.use(apiRoutes);
 
 // Serve Frontend Static Build if available (for unified origin & Web2APK Pro)
 const frontendDistPath = path.join(__dirname, '../../frontend/dist');
