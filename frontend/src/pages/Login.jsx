@@ -43,15 +43,23 @@ export const Login = () => {
     }
   };
 
-  const handleDemoFill = (type) => {
-    if (type === 'anmol') {
-      setName('Anmol Sharma');
-      setEmail('anmol@gmail.com');
-      setPassword('password123');
-    } else if (type === 'priya') {
-      setName('Priya Patel');
-      setEmail('priya@gmail.com');
-      setPassword('password123');
+  const handleDemoFill = async (type) => {
+    const demoEmail = type === 'anmol' ? 'anmol@gmail.com' : 'tanuja@gmail.com';
+    const demoName = type === 'anmol' ? 'Anmol Sharma' : 'Tanuja Patel';
+    setName(demoName);
+    setEmail(demoEmail);
+    setPassword('password123');
+    setError('');
+    setLoading(true);
+    try {
+      await login(demoEmail, 'password123');
+      const j = await refreshJourney();
+      const resumePath = getResumePath(j);
+      navigate(resumePath);
+    } catch (err) {
+      setError(err.message || 'Demo login failed. You can also type credentials above.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -177,18 +185,18 @@ export const Login = () => {
           <button
             type="button"
             onClick={() => handleDemoFill('anmol')}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="flex items-center justify-center gap-1.5 py-2 px-2.5 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
             <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
-            Demo (Anmol)
+            Demo (Web Dev)
           </button>
           <button
             type="button"
-            onClick={() => handleDemoFill('priya')}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            onClick={() => handleDemoFill('tanuja')}
+            className="flex items-center justify-center gap-1.5 py-2 px-2.5 border border-slate-200 rounded-xl text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Demo (Priya)
+            Demo (AI & Data)
           </button>
         </div>
 
