@@ -1,0 +1,19 @@
+{
+  "name": "BHAVISHYA — AI Career Discovery",
+  "short_name": "BHAVISHYA",
+  "description": "AI-powered career discovery, guidance, and personalized learning platform for Indian students.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6C5CE7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "productivity"]
+}
