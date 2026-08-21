@@ -22,6 +22,7 @@ import { LearningDashboard } from './pages/LearningDashboard';
 import { ProgressTracking } from './pages/ProgressTracking';
 import { Reassessment } from './pages/Reassessment';
 import { ReportPage } from './pages/ReportPage';
+import { AICollegeFinder } from './pages/AICollegeFinder';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -199,6 +200,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <ReportPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/college-finder"
+                element={
+                  <ProtectedRoute>
+                    <AICollegeFinder />
                   </ProtectedRoute>
                 }
               />

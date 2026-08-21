@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Printer, Download, Sparkles, Award, CheckCircle2, ChevronLeft, ArrowRight, Share2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Printer, Download, Sparkles, Award, CheckCircle2, ChevronLeft, ArrowRight, Share2, GraduationCap } from 'lucide-react';
 import api from '../api/client';
 import { useJourney } from '../context/JourneyContext';
 import { Button } from '../components/common/Button';
@@ -7,7 +8,8 @@ import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 
 export const ReportPage = () => {
-  const { journey } = useJourney();
+  const navigate = useNavigate();
+  const { journey, advanceStage } = useJourney();
   const [loading, setLoading] = useState(true);
   const [report, setReport] = useState(null);
 
@@ -168,6 +170,34 @@ export const ReportPage = () => {
           <p>The future is not decided, it is discovered. And you are just getting started. ✨</p>
           <p className="font-bold text-indigo-600 mt-0.5">BHAVISHYA • Discover Today. Build Tomorrow.</p>
         </div>
+      </Card>
+
+      {/* Next Step: AI College Finder Banner */}
+      <Card className="p-4 border-indigo-200 bg-gradient-to-r from-indigo-50/90 via-white to-purple-50/70 space-y-3 shadow-md">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+            <GraduationCap className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-900 font-heading">
+              Next Step: Discover Your Ideal Colleges
+            </h3>
+            <p className="text-xs text-slate-600">
+              Let Bhavishya’s AI match you with top accredited Indian colleges & verified cutoffs for your career pathway.
+            </p>
+          </div>
+        </div>
+        <Button
+          fullWidth
+          icon={GraduationCap}
+          onClick={() => {
+            advanceStage('college_finder', 'report');
+            navigate('/college-finder');
+          }}
+          className="py-3 font-extrabold shadow-md shadow-indigo-100"
+        >
+          Proceed to AI College Finder
+        </Button>
       </Card>
     </div>
   );

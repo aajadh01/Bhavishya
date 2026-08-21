@@ -20,7 +20,8 @@ export const STAGES = [
   { key: 'learning', label: 'Learning & Projects', path: '/learning', num: 14 },
   { key: 'progress', label: 'Progress Tracking', path: '/progress', num: 15 },
   { key: 'reassessment', label: 'Reassessment', path: '/reassessment', num: 16 },
-  { key: 'report', label: 'Report', path: '/report', num: 17 }
+  { key: 'report', label: 'Report', path: '/report', num: 17 },
+  { key: 'college_finder', label: 'AI College Finder', path: '/college-finder', num: 18 }
 ];
 
 export const JourneyProvider = ({ children }) => {

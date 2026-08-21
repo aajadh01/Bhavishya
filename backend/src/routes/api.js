@@ -16,6 +16,7 @@ import * as learningCtrl from '../controllers/learningController.js';
 import * as mentorCtrl from '../controllers/mentorController.js';
 import * as reassessmentCtrl from '../controllers/reassessmentController.js';
 import * as reportCtrl from '../controllers/reportController.js';
+import * as collegeCtrl from '../controllers/collegeController.js';
 
 const router = express.Router();
 
@@ -86,5 +87,10 @@ router.post('/reassessment/submit', requireAuth, reassessmentCtrl.submitReassess
 // 14. Report Routes
 router.get('/reports/growth', requireAuth, reportCtrl.getGrowthReport);
 router.get('/reports/discovery', requireAuth, reportCtrl.getDiscoveryReport);
+
+// 15. AI College Finder Routes (NEW)
+router.post('/colleges/recommend', requireAuth, collegeCtrl.getCollegeRecommendations);
+router.post('/colleges/what-if', requireAuth, collegeCtrl.getWhatIfRecommendations);
+router.post('/colleges/compare', requireAuth, collegeCtrl.getCollegeComparison);
 
 export default router;

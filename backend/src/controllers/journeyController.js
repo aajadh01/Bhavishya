@@ -24,7 +24,8 @@ export const STAGE_ORDER = [
   'learning',
   'progress',
   'reassessment',
-  'report'
+  'report',
+  'college_finder'
 ];
 
 // High-speed parallel stage resolver
