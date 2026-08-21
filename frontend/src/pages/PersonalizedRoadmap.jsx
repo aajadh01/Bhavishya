@@ -60,7 +60,9 @@ export const PersonalizedRoadmap = () => {
           </h2>
           <Badge variant="purple">4 Levels</Badge>
         </div>
-        <p className="text-xs text-slate-500 mt-0.5">Customized for Web Developer & your hobbies</p>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Customized for {roadmap?.careerTitle || 'your selected career'} & your hobbies
+        </p>
       </div>
 
       {/* 4 Levels Timeline matching Screen 11 */}

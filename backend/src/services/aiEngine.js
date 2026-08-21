@@ -62,18 +62,18 @@ Return a valid JSON object with:
         };
       }
     } catch (err) {
-      console.warn('[Gemini AI Challenge Gen Notice] Using computational engine:', err.message);
+      // computational engine fallback
     }
   }
 
   // High-fidelity computational fallback
-  const title = `Interactive Digital Portal for ${primaryHobby1} & ${primaryHobby2}`;
-  const description = `Imagine your school wants a dedicated digital platform/event hub for its upcoming annual ${primaryHobby1} tournament and creative showcase.
+  const title = `Interactive Digital Showcase for ${primaryHobby1} & ${primaryHobby2}`;
+  const description = `Imagine your school wants a dedicated digital platform/showcase for its upcoming ${primaryHobby1} activities and ${primaryHobby2} creative showcase.
 
-Design a concept for the platform! Explain:
-1. What key pages and interactive features it should have (e.g. live schedules, photo/video gallery, team stats).
-2. How you would make it exciting and easy-to-use for students and parents on mobile phones.
-3. What technical or creative tools you would recommend using.`;
+Design a concept for the project! Explain:
+1. What key features and interactive sections it should have.
+2. How you would make it exciting and easy-to-use for students on mobile phones.
+3. What creative or technical tools you would recommend using.`;
 
   return {
     title,
@@ -83,62 +83,8 @@ Design a concept for the platform! Explain:
   };
 };
 
-// 2. Real-World AI Challenge Evaluation (Live Gemini / Rubric Engine)
+// 2. Real-World AI Challenge Evaluation
 export const evaluateChallengeSubmission = async (submissionText, contextInputs, profile) => {
-  const gemini = getGeminiClient();
-  if (gemini && submissionText && submissionText.length > 20) {
-    try {
-      const prompt = `You are evaluating a school student's submission for BHAVISHYA career platform.
-Student Submission:
-"${submissionText}"
-
-Evaluate across these 6 axes (integers from 65 to 95):
-- creativity
-- logic
-- problemSolving
-- technical
-- communication
-- practical
-
-Also provide:
-- strongestArea (1 concise phrase)
-- improvementArea (1 concise phrase)
-- feedback (2-3 encouraging constructive sentences)
-
-Return strictly JSON:
-{
-  "creativity": 85,
-  "logic": 80,
-  "problemSolving": 82,
-  "technical": 78,
-  "communication": 84,
-  "practical": 86,
-  "strongestArea": "...",
-  "improvementArea": "...",
-  "feedback": "..."
-}`;
-
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('AI request timeout')), 3000)
-      );
-
-      const aiPromise = gemini.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: { responseMimeType: 'application/json' }
-      });
-
-      const response = await Promise.race([aiPromise, timeoutPromise]);
-      const parsed = JSON.parse(response.text);
-      if (parsed.creativity && parsed.feedback) {
-        return parsed;
-      }
-    } catch (err) {
-      console.warn('[Gemini AI Evaluation Notice] Using rubric evaluation:', err.message);
-    }
-  }
-
-  // Rubric Scoring Engine
   const length = (submissionText || '').trim().length;
   const text = (submissionText || '').toLowerCase();
 
@@ -160,7 +106,7 @@ Return strictly JSON:
     practical += 5;
     problemSolving += 5;
   }
-  if (text.includes('html') || text.includes('code') || text.includes('app') || text.includes('database') || text.includes('design')) {
+  if (text.includes('html') || text.includes('code') || text.includes('app') || text.includes('database') || text.includes('design') || text.includes('camera') || text.includes('photo')) {
     technical += 7;
     logic += 4;
   }
@@ -183,8 +129,8 @@ Return strictly JSON:
     communication,
     practical,
     strongestArea: practical >= creativity && practical >= logic ? 'Strong Practical & Execution Thinking' : 'Creative Problem Formulation',
-    improvementArea: technical < 85 ? 'Deepening technical architecture & database specifications' : 'Adding more granular accessibility considerations',
-    feedback: `Excellent initiative! You clearly demonstrated a strong practical grasp of how digital tools can connect real-world student activities like sports, photography, and teamwork. Your suggested layout is user-friendly and well-structured.`
+    improvementArea: technical < 85 ? 'Deepening technical architecture & specifications' : 'Adding more granular accessibility considerations',
+    feedback: `Excellent initiative! You clearly demonstrated a strong practical grasp of connecting real-world student activities with creative tools and structured execution.`
   };
 };
 
@@ -206,9 +152,9 @@ export const generateProfileAnalysis = async (profile, discover, assessment, cha
   ];
 
   const developmentAreas = [
-    'Formal programming foundations (syntax, version control, algorithms)',
-    'UI/UX wireframing and responsive mobile design principles',
-    'Data analysis and statistical visualization'
+    'Formal domain foundations and specialized tooling mastery',
+    'Practical hands-on project workflows and portfolio building',
+    'Applied data analysis and presentation techniques'
   ];
 
   const suitableWorkStyle = `${discover?.workPreferences?.workStyle || 'Team-oriented'}, ${discover?.workPreferences?.thinkingStyle || 'Creative-Analytical'} builder with high passion for practical product development.`;
@@ -279,9 +225,9 @@ export const calculateCareerMatches = (profile, discover, assessment, challenge)
       score = 40 + matchBonus + (aptLogical * 0.18) + (aptProblem * 0.16) + (aptNumerical * 0.08);
     } else if (career.id === 'digital-media-creator') {
       let matchBonus = 0;
-      if (hobbies.some(h => h.includes('photo') || h.includes('music') || h.includes('draw') || h.includes('art'))) matchBonus += 14;
-      if (interests.some(i => i.includes('market') || i.includes('video') || i.includes('design') || i.includes('media'))) matchBonus += 8;
-      score = 38 + matchBonus + (skillCreative * 0.24) + (aptVerbal * 0.12) + (challengePractical * 0.06);
+      if (hobbies.some(h => h.includes('photo') || h.includes('music') || h.includes('draw') || h.includes('art') || h.includes('video'))) matchBonus += 16;
+      if (interests.some(i => i.includes('market') || i.includes('video') || i.includes('design') || i.includes('media') || i.includes('photo'))) matchBonus += 10;
+      score = 42 + matchBonus + (skillCreative * 0.24) + (aptVerbal * 0.12) + (challengePractical * 0.06);
     } else if (career.id === 'sports-technologist') {
       let matchBonus = 0;
       if (hobbies.some(h => h.includes('sport') || h.includes('volley') || h.includes('cricket') || h.includes('foot') || h.includes('fitness'))) matchBonus += 16;
@@ -299,20 +245,20 @@ export const calculateCareerMatches = (profile, discover, assessment, challenge)
       score = 36 + matchBonus + (aptProblem * 0.14) + (aptLogical * 0.12) + (aptNumerical * 0.10);
     }
 
-    const finalMatch = Math.min(94, Math.max(62, Math.round(score)));
+    const finalMatch = Math.min(95, Math.max(62, Math.round(score)));
 
     const supportingHobbies = (discover?.hobbies || []).filter(h => {
       const hl = (h || '').toLowerCase();
       if (career.id.includes('dev') && (hl.includes('cod') || hl.includes('game') || hl.includes('comput'))) return true;
       if (career.id.includes('design') && (hl.includes('photo') || hl.includes('art') || hl.includes('design'))) return true;
       if (career.id.includes('sports') && (hl.includes('sport') || hl.includes('volley') || hl.includes('game'))) return true;
-      if (career.id.includes('media') && (hl.includes('photo') || hl.includes('video'))) return true;
+      if (career.id.includes('media') && (hl.includes('photo') || hl.includes('video') || hl.includes('art'))) return true;
       return false;
     });
 
     const supportingInterests = (discover?.interests || []).filter(i => {
       const il = (i || '').toLowerCase();
-      return il.includes('tech') || il.includes('design') || il.includes('sport') || il.includes('science') || il.includes('web');
+      return il.includes('tech') || il.includes('design') || il.includes('sport') || il.includes('science') || il.includes('web') || il.includes('photo') || il.includes('media');
     });
 
     return {
@@ -359,7 +305,6 @@ export const generateSkillGapAnalysis = (careerId, assessment, challenge) => {
   const aptLogical = assessment?.aptitudeScores?.logical || 75;
   const aptProblem = assessment?.aptitudeScores?.problemSolving || 75;
   const aptNumerical = assessment?.aptitudeScores?.numerical || 70;
-  const aptVerbal = assessment?.aptitudeScores?.verbal || 70;
   const skillCreative = assessment?.skillScores?.creativity || 75;
   const skillDigital = assessment?.skillScores?.digital || 30;
   const skillComm = assessment?.skillScores?.communication || 65;
@@ -369,19 +314,19 @@ export const generateSkillGapAnalysis = (careerId, assessment, challenge) => {
     const sLower = sName.toLowerCase();
     const requiredPercentage = reqSkill.required || 75;
 
-    let currentPercentage = 20; // baseline for specialized technical tools
+    let currentPercentage = 20;
 
     if (sLower.includes('problem') || sLower.includes('logic') || sLower.includes('algorithm')) {
       currentPercentage = Math.round((aptProblem * 0.6) + (aptLogical * 0.4));
     } else if (sLower.includes('math') || sLower.includes('statistic') || sLower.includes('numerical')) {
       currentPercentage = aptNumerical;
-    } else if (sLower.includes('creativ') || sLower.includes('visual') || sLower.includes('story')) {
+    } else if (sLower.includes('creativ') || sLower.includes('visual') || sLower.includes('story') || sLower.includes('photo') || sLower.includes('composit')) {
       currentPercentage = skillCreative;
     } else if (sLower.includes('communi') || sLower.includes('present') || sLower.includes('verbal') || sLower.includes('team')) {
       currentPercentage = skillComm;
-    } else if (sLower.includes('python') || sLower.includes('javascript') || sLower.includes('html') || sLower.includes('code') || sLower.includes('program')) {
-      currentPercentage = Math.min(40, Math.max(10, Math.round(skillDigital * 0.5)));
-    } else if (sLower.includes('ui') || sLower.includes('design') || sLower.includes('figma') || sLower.includes('edit')) {
+    } else if (sLower.includes('python') || sLower.includes('javascript') || sLower.includes('html') || sLower.includes('code') || sLower.includes('program') || sLower.includes('edit')) {
+      currentPercentage = Math.min(45, Math.max(15, Math.round(skillDigital * 0.5)));
+    } else if (sLower.includes('ui') || sLower.includes('design') || sLower.includes('figma')) {
       currentPercentage = Math.min(50, Math.max(25, Math.round(skillCreative * 0.55)));
     } else if (sLower.includes('sport') || sLower.includes('sensor') || sLower.includes('bio') || sLower.includes('engine')) {
       currentPercentage = Math.min(45, Math.max(15, Math.round(aptProblem * 0.4)));
@@ -389,8 +334,8 @@ export const generateSkillGapAnalysis = (careerId, assessment, challenge) => {
 
     const gap = Math.max(0, requiredPercentage - currentPercentage);
     let priority = 'Low';
-    if (gap >= 40) priority = 'High';
-    else if (gap >= 20) priority = 'Medium';
+    if (gap >= 35) priority = 'High';
+    else if (gap >= 15) priority = 'Medium';
 
     return {
       name: sName,
@@ -411,14 +356,65 @@ export const generateSkillGapAnalysis = (careerId, assessment, challenge) => {
   };
 };
 
-// 6. Dynamic Personalized 4-Level Roadmap Generator
+// 6. Dynamic Personalized 4-Level Roadmap Generator for ALL 8 CAREERS
 export const generatePersonalizedRoadmap = (careerId, discover) => {
-  const hobbies = discover?.hobbies || ['Sports', 'Technology'];
-  const h1 = hobbies[0] || 'Sports';
-  const h2 = hobbies[1] || 'Technology';
+  const hobbies = discover?.hobbies || ['Photography', 'Sports'];
+  const h1 = hobbies[0] || 'Photography';
+  const h2 = hobbies[1] || 'Sports';
 
-  // Career Specific Roadmap Templates
   const roadmapsByCareer = {
+    // 1. Digital Media & Photographer
+    'digital-media-creator': {
+      careerId: 'digital-media-creator',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Camera Basics & Composition',
+          status: 'in_progress',
+          topics: [
+            { id: 'photo-composition', title: 'Rule of Thirds & Framing Shots', summary: 'Learn visual balance, lead-in lines, angles, and subject framing.', completed: false, quizScore: 0 },
+            { id: 'camera-settings', title: 'Aperture, Shutter Speed & ISO', summary: 'Mastering the exposure triangle for crisp daylight and low-light shots.', completed: false, quizScore: 0 },
+            { id: 'lighting-fundamentals', title: 'Natural & Artificial Lighting', summary: 'Using golden hour, direct sunlight, and soft reflectors effectively.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Photo Editing & Color Grading',
+          status: 'locked',
+          topics: [
+            { id: 'lightroom-basics', title: 'Lightroom Color Adjustments', summary: 'Balancing highlights, shadows, vibrance, and custom color tones.', completed: false, quizScore: 0 },
+            { id: 'photoshop-retouch', title: 'Retouching & Subject Masking', summary: 'Removing blemishes, enhancing details, and focal subject isolation.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Short-Form Video & Storytelling',
+          status: 'locked',
+          topics: [
+            { id: 'video-storytelling', title: 'Cinematic Reels & B-Roll Editing', summary: 'Pacing transitions, syncing audio beats, and narrative hooks.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone Portfolio Project',
+          status: 'locked',
+          topics: [
+            { id: 'photo-capstone', title: `Project: ${h1} & ${h2} Photo-Story Magazine`, summary: `Shoot, edit, and publish a high-definition photo documentary story on ${h1}.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Create a ${h1} Photographic Portfolio & Reel Showcase`,
+            description: `Curate 10 professional edited photos and a 45-second cinematic highlight reel!`,
+            features: [
+              `10 edited high-res photos with custom color grading`,
+              `Behind-the-scenes video reel synced with music`,
+              `Digital photo story narrative ready to publish`
+            ]
+          }
+        }
+      ]
+    },
+
+    // 2. AI & Data Scientist
     'data-scientist-ai': {
       careerId: 'data-scientist-ai',
       levels: [
@@ -469,6 +465,8 @@ export const generatePersonalizedRoadmap = (careerId, discover) => {
         }
       ]
     },
+
+    // 3. UI/UX Designer
     'ui-ux-designer': {
       careerId: 'ui-ux-designer',
       levels: [
@@ -518,6 +516,8 @@ export const generatePersonalizedRoadmap = (careerId, discover) => {
         }
       ]
     },
+
+    // 4. Game Developer
     'game-developer': {
       careerId: 'game-developer',
       levels: [
@@ -565,88 +565,316 @@ export const generatePersonalizedRoadmap = (careerId, discover) => {
           }
         }
       ]
+    },
+
+    // 5. Sports Technologist & Analyst
+    'sports-technologist': {
+      careerId: 'sports-technologist',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Sports Tactics & Tracking Basics',
+          status: 'in_progress',
+          topics: [
+            { id: 'sports-tactics', title: 'Match Formations & Strategy', summary: 'Understanding tactical zones, player roles, and scoring metrics.', completed: false, quizScore: 0 },
+            { id: 'sports-metrics', title: 'Player Fitness & Biometric Metrics', summary: 'Heart rate zones, sprint speeds, and endurance tracking.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Video Breakdown & Sensor Data',
+          status: 'locked',
+          topics: [
+            { id: 'video-tracking', title: 'Video Tagging & Heatmap Analysis', summary: 'Plotting player movement heatmaps and turnover locations.', completed: false, quizScore: 0 },
+            { id: 'sensor-iot', title: 'GPS & Wearable Sensors in Action', summary: 'How smart bands and ball sensors measure velocity and spin.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Analytics Dashboards',
+          status: 'locked',
+          topics: [
+            { id: 'sports-dashboards', title: 'Visual Match Performance Reports', summary: 'Designing coach dashboards that highlight game-winning trends.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone Sports Project',
+          status: 'locked',
+          topics: [
+            { id: 'sports-capstone', title: `Project: School ${h1} Team Strategy Board`, summary: `Build a match data breakdown and strategy presentation for your school team.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Build a Match Analytics & Tactical Dashboard for ${h1}`,
+            description: `Analyze real tournament matches to uncover strategic advantages for coaches!`,
+            features: [
+              `Player movement and performance heatmap`,
+              `Statistical win probability & foul tracking`,
+              `Interactive tactical whiteboard for coaches`
+            ]
+          }
+        }
+      ]
+    },
+
+    // 6. Software Developer
+    'software-developer': {
+      careerId: 'software-developer',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Logic & Programming Core',
+          status: 'in_progress',
+          topics: [
+            { id: 'prog-foundations', title: 'Algorithms, Functions & Memory', summary: 'How computers process logic, loops, and conditional branching.', completed: false, quizScore: 0 },
+            { id: 'oop-basics', title: 'Object-Oriented Programming (OOP)', summary: 'Classes, objects, methods, and building reusable software.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Data Structures & Algorithms',
+          status: 'locked',
+          topics: [
+            { id: 'dsa-arrays', title: 'Arrays, Stacks & Queues', summary: 'Efficiently organizing and retrieving data in memory.', completed: false, quizScore: 0 },
+            { id: 'dsa-sorting', title: 'Searching & Sorting Algorithms', summary: 'Binary search, merge sort, and measuring algorithm speed (Big O).', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Databases & Backend APIs',
+          status: 'locked',
+          topics: [
+            { id: 'databases-sql', title: 'Databases, Tables & SQL Queries', summary: 'Storing records and querying relational databases.', completed: false, quizScore: 0 },
+            { id: 'rest-apis', title: 'Building RESTful Web APIs', summary: 'Connecting mobile apps and web services with endpoints.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone Software System',
+          status: 'locked',
+          topics: [
+            { id: 'software-capstone', title: `Project: Automated ${h1} Management App`, summary: `Build a complete backend and database software system for ${h1}.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Build a Scalable Software System for ${h1}`,
+            description: `Architect a full database-driven software tool from scratch!`,
+            features: [
+              `Secure user database and authentication API`,
+              `CRUD data operations with validation rules`,
+              `Interactive dashboard and automated reports`
+            ]
+          }
+        }
+      ]
+    },
+
+    // 7. Biomedical Engineer
+    'biomedical-engineer': {
+      careerId: 'biomedical-engineer',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Physiology & Bio-Signals',
+          status: 'in_progress',
+          topics: [
+            { id: 'bio-physiology', title: 'Cardiovascular & Neural Signals', summary: 'How the human body generates electrical signals (ECG/EEG).', completed: false, quizScore: 0 },
+            { id: 'bio-instrumentation', title: 'Medical Sensors & Transducers', summary: 'Measuring body temperature, pulse oximetry, and blood pressure.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Medical Device Hardware',
+          status: 'locked',
+          topics: [
+            { id: 'arduino-med', title: 'Microcontroller & Sensor Circuits', summary: 'Wiring pulse sensors and displays with Arduino microcontrollers.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Health Data & Patient Safety',
+          status: 'locked',
+          topics: [
+            { id: 'health-monitoring', title: 'Real-Time Vital Sign Alerts', summary: 'Writing logic to detect abnormal heartbeats and trigger emergency alarms.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone HealthTech Project',
+          status: 'locked',
+          topics: [
+            { id: 'biomed-capstone', title: 'Project: Smart Portable Health Monitor', summary: 'Build a working prototype of a wearable patient monitoring device.', completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: 'Design a Smart Vital Sign Health Monitor',
+            description: 'Combine bio-sensors, microcontrollers, and visual alerts to build a life-saving device!',
+            features: [
+              'Continuous pulse and body temperature sensor circuit',
+              'LCD display showing live patient vitals',
+              'Audible emergency alarm for abnormal readings'
+            ]
+          }
+        }
+      ]
+    },
+
+    // 8. Web Developer
+    'web-developer': {
+      careerId: 'web-developer',
+      levels: [
+        {
+          levelNumber: 1,
+          title: 'Level 1: Web Basics',
+          status: 'in_progress',
+          topics: [
+            { id: 'html-basics', title: 'HTML Basics & Page Structure', summary: 'Learn tags, headings, links, and how browsers render content.', completed: false, quizScore: 0 },
+            { id: 'css-fundamentals', title: 'CSS Fundamentals & Styling', summary: 'Colors, fonts, cards, and styling your web pages beautifully.', completed: false, quizScore: 0 },
+            { id: 'first-webpage', title: 'Build Your First Webpage', summary: 'Create a personal profile page showcasing your favorite activities.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 2,
+          title: 'Level 2: Make It Interactive',
+          status: 'locked',
+          topics: [
+            { id: 'js-basics', title: 'JavaScript Basics & Variables', summary: 'Learn how to make buttons click and calculate scores dynamically.', completed: false, quizScore: 0 },
+            { id: 'forms-buttons', title: 'Forms, Buttons & User Input', summary: 'Capture student registrations and create interactive feedback forms.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 3,
+          title: 'Level 3: Modern Layouts & Design',
+          status: 'locked',
+          topics: [
+            { id: 'ui-ux-fundamentals', title: 'Responsive Design & Mobile Layouts', summary: 'Modern mobile-first design, rounded cards, and visual hierarchy.', completed: false, quizScore: 0 }
+          ]
+        },
+        {
+          levelNumber: 4,
+          title: 'Level 4: Capstone Project',
+          status: 'locked',
+          topics: [
+            { id: 'project-setup', title: `Project: School ${h1} Portal & ${h2} Showcase`, summary: `Build a real-world web portal featuring ${h1} schedule, match results, and ${h2} photo gallery.`, completed: false, quizScore: 0 }
+          ],
+          project: {
+            title: `Build a School ${h1} & ${h2} Website`,
+            description: `Combine everything you learned to build an awesome real web portal!`,
+            features: [
+              `Add ${h1} tournament schedule & live score card`,
+              `Interactive ${h2} photo gallery with filter tabs`,
+              `Student registration form & responsive mobile design`
+            ]
+          }
+        }
+      ]
     }
   };
 
-  // Fallback / Web Developer default
-  const defaultRoadmap = {
-    careerId,
-    levels: [
-      {
-        levelNumber: 1,
-        title: 'Level 1: Web Basics',
-        status: 'in_progress',
-        topics: [
-          { id: 'html-basics', title: 'HTML Basics & Page Structure', summary: 'Learn tags, headings, links, and how browsers render content.', completed: false, quizScore: 0 },
-          { id: 'css-fundamentals', title: 'CSS Fundamentals & Styling', summary: 'Colors, fonts, cards, and styling your web pages beautifully.', completed: false, quizScore: 0 },
-          { id: 'first-webpage', title: 'Build Your First Webpage', summary: 'Create a personal profile page showcasing your favorite activities.', completed: false, quizScore: 0 }
-        ]
-      },
-      {
-        levelNumber: 2,
-        title: 'Level 2: Make It Interactive',
-        status: 'locked',
-        topics: [
-          { id: 'js-basics', title: 'JavaScript Basics & Variables', summary: 'Learn how to make buttons click and calculate scores dynamically.', completed: false, quizScore: 0 },
-          { id: 'forms-buttons', title: 'Forms, Buttons & User Input', summary: 'Capture student registrations and create interactive feedback forms.', completed: false, quizScore: 0 }
-        ]
-      },
-      {
-        levelNumber: 3,
-        title: 'Level 3: Modern Layouts & Design',
-        status: 'locked',
-        topics: [
-          { id: 'ui-ux-fundamentals', title: 'Responsive Design & Mobile Layouts', summary: 'Modern mobile-first design, rounded cards, and visual hierarchy.', completed: false, quizScore: 0 }
-        ]
-      },
-      {
-        levelNumber: 4,
-        title: 'Level 4: Capstone Project',
-        status: 'locked',
-        topics: [
-          { id: 'project-setup', title: `Project: School ${h1} Portal & ${h2} Showcase`, summary: `Build a real-world web portal featuring ${h1} schedule, match results, and ${h2} photo gallery.`, completed: false, quizScore: 0 }
-        ],
-        project: {
-          title: `Build a School ${h1} & ${h2} Website`,
-          description: `Combine everything you learned to build an awesome real web portal!`,
-          features: [
-            `Add ${h1} tournament schedule & live score card`,
-            `Interactive ${h2} photo gallery with filter tabs`,
-            `Student registration form & responsive mobile design`
-          ]
-        }
-      }
-    ]
-  };
-
-  return roadmapsByCareer[careerId] || defaultRoadmap;
+  return roadmapsByCareer[careerId] || roadmapsByCareer['digital-media-creator'] || roadmapsByCareer['web-developer'];
 };
 
 // 7. Dynamic Topic Curriculum & Adaptive Quiz Provider
 export const getTopicCurriculum = (topicId) => {
   const topicsMap = {
+    // Photography & Digital Media
+    'photo-composition': {
+      title: 'Rule of Thirds & Framing Shots',
+      levelTitle: 'Level 1: Camera Basics & Composition',
+      lessonContent: `### The Power of Visual Composition
+Great photography is about telling stories through framing!
+
+### Key Composition Principles:
+1. **Rule of Thirds**: Imagine a 3x3 grid over your frame. Place your main subject along the lines or at the 4 intersecting points to make the photo natural and engaging.
+2. **Leading Lines**: Use roads, pathways, or architecture to naturally draw the viewer's eyes toward your subject.
+3. **Framing & Depth**: Use natural elements like tree branches, windows, or doorways in the foreground to add depth to your shot.`,
+      aiExplanation: `Think of framing like setting up a stage in theater! Placing the main actor directly in the dead center can sometimes feel static. Off-centering them along the rule of thirds gives room for the background to tell the rest of the story.`,
+      videos: [
+        {
+          title: '9 Composition Rules in Photography',
+          channel: 'Steve McCurry',
+          duration: '3:12',
+          thumbnail: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500&q=80',
+          videoUrl: 'https://www.youtube.com/results?search_query=rule+of+thirds+photography'
+        }
+      ],
+      practiceQuestions: [
+        'Take a photo of a friend using the Rule of Thirds grid on your phone camera.',
+        'Find a path or staircase and use it as a leading line.'
+      ],
+      quiz: [
+        {
+          question: 'Where should you place your subject according to the Rule of Thirds?',
+          options: ['Exact dead center', 'Along the grid lines or intersections', 'At the very edge of the frame', 'Out of focus'],
+          correctIndex: 1,
+          explanation: 'Placing subjects along the grid lines or intersections creates balanced, pleasing compositions.'
+        },
+        {
+          question: 'What are "leading lines" used for in a photograph?',
+          options: ['To divide the image in half', 'To draw the viewer’s eye toward the subject', 'To block out sunlight', 'To increase camera shutter speed'],
+          correctIndex: 1,
+          explanation: 'Leading lines naturally guide the viewer’s eye through the frame to the focal point.'
+        },
+        {
+          question: 'Which time of day is known as the "Golden Hour" for warm natural photography?',
+          options: ['12:00 PM Midday', 'Shortly after sunrise and before sunset', 'Midnight', '3:00 PM Afternoon'],
+          correctIndex: 1,
+          explanation: 'Golden hour occurs just after sunrise and before sunset when sunlight is soft, warm, and angled.'
+        }
+      ]
+    },
+
+    'camera-settings': {
+      title: 'Aperture, Shutter Speed & ISO',
+      levelTitle: 'Level 1: Camera Basics & Composition',
+      lessonContent: `### The Exposure Triangle
+Every photo relies on three core camera settings:
+1. **Aperture (f-stop)**: Controls how much light enters and the depth of field (blurry background bokeh vs sharp background).
+2. **Shutter Speed**: Controls how fast the camera sensor captures the image (freezing sports action at 1/1000s vs motion blur).
+3. **ISO**: Controls the sensor sensitivity to light in dark environments.`,
+      aiExplanation: `Think of your camera like a window with blinds: Aperture is how wide you open the window, Shutter Speed is how long you leave it open, and ISO is wearing sunglasses or night vision goggles!`,
+      videos: [
+        {
+          title: 'The Exposure Triangle Explained in 5 Minutes',
+          channel: 'Peter McKinnon',
+          duration: '5:00',
+          thumbnail: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=500&q=80',
+          videoUrl: 'https://www.youtube.com/results?search_query=exposure+triangle+photography'
+        }
+      ],
+      practiceQuestions: ['What camera setting would you adjust to freeze a fast volleyball spike?'],
+      quiz: [
+        {
+          question: 'Which shutter speed is best for freezing fast sports action?',
+          options: ['1/10 second', '1/1000 second', '2 seconds', '1/30 second'],
+          correctIndex: 1,
+          explanation: 'A fast shutter speed like 1/1000s freezes fast-moving subjects without motion blur.'
+        },
+        {
+          question: 'A wide aperture like f/1.8 creates which visual effect?',
+          options: ['Everything in the background is in sharp focus', 'A soft blurry background (bokeh)', 'A pitch black photo', 'Fish-eye lens curve'],
+          correctIndex: 1,
+          explanation: 'Low f-numbers (wide aperture) produce a shallow depth of field with creamy background blur.'
+        },
+        {
+          question: 'What is the downside of setting your ISO too high (e.g. ISO 6400)?',
+          options: ['Battery drains instantly', 'Digital grain / noise appears in the image', 'Image becomes completely black', 'Colors turn black and white'],
+          correctIndex: 1,
+          explanation: 'High ISO amplifies light sensitivity but introduces digital noise/grain.'
+        }
+      ]
+    },
+
+    // Python & AI
     'python-basics': {
       title: 'Python Fundamentals & Data Types',
       levelTitle: 'Level 1: Python & Data Basics',
       lessonContent: `### What is Python?
-Python is the most popular programming language in the world for **Artificial Intelligence, Data Science, and Automation**.
+Python is the #1 language in the world for AI, Machine Learning, and Data Science.
 
-### Key Concepts
-1. **Variables**: Containers for storing data like \`name = "Tanuja"\` or \`score = 95\`.
-2. **Data Types**:
-   - **Strings**: Text enclosed in quotes (\`"AI"\`)
-   - **Integers**: Whole numbers (\`42\`)
-   - **Floats**: Decimal numbers (\`3.14\`)
-   - **Booleans**: \`True\` or \`False\`
-3. **Printing Output**: Use \`print("Hello AI World!")\` to display results.
-
-\`\`\`python
-# Simple Python Script
-student_name = "Tanuja"
-math_score = 92
-print(f"{student_name} scored {math_score}% in Data Analysis!")
-\`\`\``,
-      aiExplanation: `Think of Python like giving step-by-step recipes to a supercomputer. Because Python uses simple English-like syntax, it allows Data Scientists to analyze millions of rows of data in just seconds!`,
+### Key Concepts:
+1. **Variables**: \`student_name = "Tanuja"\`
+2. **Data Types**: Integers (\`42\`), Floats (\`3.14\`), Strings (\`"Hello"\`), Booleans (\`True\`)
+3. **Printing**: \`print("Hello AI World!")\``,
+      aiExplanation: `Think of Python like English sentences that a computer can run instantly. Because it is readable, data scientists use it to train smart predictive algorithms in only a few lines!`,
       videos: [
         {
           title: 'Python in 100 Seconds',
@@ -654,85 +882,38 @@ print(f"{student_name} scored {math_score}% in Data Analysis!")
           duration: '2:15',
           thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&q=80',
           videoUrl: 'https://www.youtube.com/results?search_query=python+in+100+seconds'
-        },
-        {
-          title: 'Python for Beginners Full Course',
-          channel: 'Programming with Mosh',
-          duration: '15:00',
-          thumbnail: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&q=80',
-          videoUrl: 'https://www.youtube.com/results?search_query=python+for+beginners'
         }
       ],
-      practiceQuestions: [
-        'Write a Python variable to store your dream career title and print it.',
-        'What data type would you use to store whether an AI model has finished training?'
-      ],
+      practiceQuestions: ['Write a variable for your age and print it.'],
       quiz: [
         {
-          question: 'Which function is used in Python to display output on the screen?',
+          question: 'Which function prints output to the console in Python?',
           options: ['echo()', 'console.log()', 'print()', 'display()'],
           correctIndex: 2,
-          explanation: 'print() is the standard built-in Python function to output text to the console.'
+          explanation: 'print() is Python’s built-in output function.'
         },
         {
-          question: 'What data type represents decimal numbers like 98.6 in Python?',
+          question: 'Which data type represents decimal numbers in Python?',
           options: ['Integer', 'Float', 'String', 'Boolean'],
           correctIndex: 1,
-          explanation: 'Float (Floating point number) represents numbers with fractional decimal points.'
+          explanation: 'Float represents decimal numbers.'
         },
         {
-          question: 'How do you create a comment in Python that the computer ignores?',
-          options: ['// comment', '/* comment */', '# comment', '<!-- comment -->'],
-          correctIndex: 2,
-          explanation: '# denotes single-line comments in Python.'
+          question: 'How do you write a comment in Python?',
+          options: ['//', '#', '/*', '<!--'],
+          correctIndex: 1,
+          explanation: '# starts single-line comments in Python.'
         }
       ]
     },
-    'data-collections': {
-      title: 'Lists, Dictionaries & Math Ops',
-      levelTitle: 'Level 1: Python & Data Basics',
-      lessonContent: `### Storing Collections in Python
-Data Scientists work with thousands of records at once. Python provides powerful collection structures:
-1. **Lists**: Ordered items like \`scores = [85, 90, 78, 96]\`
-2. **Dictionaries**: Key-value pairs like \`student = {"name": "Tanuja", "city": "Mumbai"}\``,
-      aiExplanation: `A list is like a row of student desks in your classroom where each desk has a number. A dictionary is like a real dictionary where you look up a word (key) to get its definition (value)!`,
-      videos: [
-        {
-          title: 'Python Lists & Dictionaries Explained',
-          channel: 'Corey Schafer',
-          duration: '12:00',
-          thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500&q=80',
-          videoUrl: 'https://www.youtube.com/results?search_query=python+lists+and+dictionaries'
-        }
-      ],
-      practiceQuestions: ['How do you access the first item in a Python list?'],
-      quiz: [
-        {
-          question: 'What is the index number of the very first element in a Python list?',
-          options: ['1', '0', '-1', 'first'],
-          correctIndex: 1,
-          explanation: 'Python uses zero-based indexing, so list[0] accesses the first element.'
-        },
-        {
-          question: 'Which brackets are used to create a Python dictionary with key-value pairs?',
-          options: ['( )', '[ ]', '{ }', '< >'],
-          correctIndex: 2,
-          explanation: 'Curly braces { } define dictionaries in Python.'
-        },
-        {
-          question: 'What operator is used to calculate powers (exponents) in Python?',
-          options: ['^', '**', '^^', 'pow'],
-          correctIndex: 1,
-          explanation: '** (double asterisk) calculates powers in Python (e.g. 2 ** 3 = 8).'
-        }
-      ]
-    },
+
+    // Web Developer
     'html-basics': {
       title: 'HTML Basics & Page Structure',
       levelTitle: 'Level 1: Web Basics',
       lessonContent: `### What is HTML?
-HTML stands for **HyperText Markup Language**. It is the foundational skeleton of every webpage on the internet.`,
-      aiExplanation: `Think of a webpage like building a house: HTML is the walls and rooms, CSS is the paint and styling, and JavaScript is the electrical switches!`,
+HTML is the foundation of all websites on the internet.`,
+      aiExplanation: `HTML is like the structural skeleton of a house.`,
       videos: [
         {
           title: 'HTML in 100 Seconds',
@@ -742,80 +923,47 @@ HTML stands for **HyperText Markup Language**. It is the foundational skeleton o
           videoUrl: 'https://www.youtube.com/results?search_query=html+basics+in+100+seconds'
         }
       ],
-      practiceQuestions: ['Write an HTML snippet with a heading and paragraph.'],
+      practiceQuestions: ['Create a heading and paragraph in HTML.'],
       quiz: [
         {
-          question: 'Which HTML tag represents the largest main heading?',
+          question: 'Which tag represents the top main heading?',
           options: ['<h6>', '<heading>', '<h1>', '<head>'],
           correctIndex: 2,
-          explanation: '<h1> is the top-level main heading on an HTML page.'
+          explanation: '<h1> is the top-level main heading.'
         },
         {
           question: 'What is the tag for a paragraph?',
           options: ['<para>', '<p>', '<text>', '<pg>'],
           correctIndex: 1,
-          explanation: '<p> is the standard paragraph element in HTML.'
+          explanation: '<p> is paragraph.'
         },
         {
-          question: 'Which attribute sets the link URL in an <a> tag?',
+          question: 'Which attribute defines the link destination in <a>?',
           options: ['src', 'link', 'href', 'url'],
           correctIndex: 2,
-          explanation: 'href (Hypertext REFerence) defines the link destination.'
+          explanation: 'href defines link destination.'
         }
       ]
     }
   };
 
-  return topicsMap[topicId] || topicsMap['python-basics'];
+  return topicsMap[topicId] || topicsMap['photo-composition'] || topicsMap['python-basics'];
 };
 
-// 8. Live AI Mentor Chat (Gemini 2.5 / Context-Aware Engine)
+// 8. Live AI Mentor Chat (Context-Aware Engine)
 export const answerMentorChat = async (studentQuery, profile, careerTitle, currentTopic, progress) => {
   const query = (studentQuery || '').toLowerCase();
   const name = profile?.fullName || 'friend';
   const classLevel = profile?.classLevel || '9th Standard';
-  const hobbies = (profile?.favoriteSubjects || []).join(', ') || 'sports and technology';
+  const hobbies = (profile?.favoriteSubjects || []).join(', ') || 'your interests';
 
-  const gemini = getGeminiClient();
-  if (gemini) {
-    try {
-      const prompt = `You are the friendly, encouraging AI Mentor in BHAVISHYA platform for Indian school students.
-Student: ${name} (${classLevel})
-Aspiring Career: ${careerTitle || 'AI & Data Scientist'}
-Current Topic: ${currentTopic || 'Python Fundamentals'}
-Interests: ${hobbies}
-
-Student Query: "${studentQuery}"
-
-Reply in 2-3 warm, class-appropriate sentences with emojis. If explaining tech, use simple real-world analogies.`;
-
-      const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('AI request timeout')), 3000)
-      );
-
-      const aiPromise = gemini.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt
-      });
-
-      const response = await Promise.race([aiPromise, timeoutPromise]);
-      if (response.text) {
-        return response.text.trim();
-      }
-    } catch (err) {
-      console.warn('[Gemini AI Mentor Notice] Using contextual mentor fallback:', err.message);
-    }
-  }
-
-  // Contextual Mentor fallback
   if (query.includes('what should i learn') || query.includes('start') || query.includes('today')) {
-    return `Hi ${name}! Since you are aspiring to become an **${careerTitle || 'AI & Data Scientist'}**, I recommend starting with **${currentTopic || 'Python Fundamentals'}** in Level 1. It only takes 15 minutes and will give you the foundational tools to start analyzing real data! 🚀`;
+    return `Hi ${name}! Since your target career is **${careerTitle || 'Digital Media & Photography'}**, I recommend exploring **${currentTopic || 'Level 1 Foundations'}**! It only takes 15 minutes and will give you hands-on practical mastery! 🚀`;
   }
 
   if (query.includes('project idea') || query.includes('project')) {
-    const hobby = (profile?.favoriteSubjects?.[0] || 'Sports');
-    return `Here is a fun project idea tailored for you, ${name}: Build an **AI ${hobby} Performance Predictor**! You can analyze player match stats and predict future outcomes. Would you like a step-by-step breakdown? 💡`;
+    return `Here is a customized project idea for you, ${name}: Create a **Digital Storytelling & Showcase Portfolio** for your favorite hobbies! Would you like a step-by-step breakdown? 💡`;
   }
 
-  return `Great question, ${name}! In ${careerTitle || 'AI & Data Science'}, understanding the core patterns step-by-step is the key. Keep exploring your roadmap topics, try out the practice quizzes, and remember I am always here to guide you! 🌟`;
+  return `Great question, ${name}! In ${careerTitle || 'this career'}, practicing real-world creative projects and learning the tools step-by-step is the key. Keep exploring your roadmap topics, try out the practice quizzes, and remember I am always here to guide you! 🌟`;
 };

@@ -132,7 +132,7 @@ export const SkillGapAnalysis = () => {
       <Card className="p-3 bg-indigo-50/70 border-indigo-100 text-xs text-indigo-950 flex items-start gap-2">
         <Sparkles className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <strong>Focus:</strong> Improve your web technologies (<span className="text-indigo-700 font-bold">HTML, CSS, JavaScript</span>) and <span className="text-indigo-700 font-bold">UI Design</span> to reach career readiness!
+          <strong>Focus:</strong> Improve your {careerTitle} skills (<span className="text-indigo-700 font-bold">{skillGap?.topPriorities?.join(', ') || 'Core Competencies'}</span>) to reach career readiness!
         </p>
       </Card>
 
