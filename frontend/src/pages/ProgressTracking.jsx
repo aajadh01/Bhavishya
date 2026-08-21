@@ -38,25 +38,20 @@ export const ProgressTracking = () => {
   const overallProgress = overview?.progress?.overallProgressPercentage || 48;
   const completedCount = overview?.progress?.completedTopics?.length || 0;
   const canReassess = completedCount >= 3;
-  const studentName = user?.name || 'Anmol';
+  const rawGains = overview?.progress?.skillGains || {};
+  const colors = ['bg-indigo-600', 'bg-emerald-500', 'bg-purple-600', 'bg-blue-600', 'bg-amber-500', 'bg-pink-500'];
 
-  const skillGains = overview?.progress?.skillGains || {
-    'HTML/CSS': 45,
-    'JavaScript': 30,
-    'UI Design': 48,
-    'Problem Solving': 81,
-    'Creativity': 82,
-    'Communication': 65
-  };
-
-  const skillList = [
-    { name: 'HTML/CSS', val: skillGains['HTML/CSS'] || 45, color: 'bg-amber-500' },
-    { name: 'JavaScript', val: skillGains['JavaScript'] || 30, color: 'bg-amber-500' },
-    { name: 'UI Design', val: skillGains['UI Design'] || 48, color: 'bg-emerald-500' },
-    { name: 'Problem Solving', val: skillGains['Problem Solving'] || 81, color: 'bg-indigo-600' },
-    { name: 'Creativity', val: skillGains['Creativity'] || 82, color: 'bg-purple-600' },
-    { name: 'Communication', val: skillGains['Communication'] || 65, color: 'bg-blue-600' }
-  ];
+  const skillList = Object.keys(rawGains).length > 0
+    ? Object.entries(rawGains).map(([name, val], idx) => ({
+        name,
+        val,
+        color: colors[idx % colors.length]
+      }))
+    : (overview?.skillGap?.skills || []).map((s, idx) => ({
+        name: s.name,
+        val: s.currentPercentage || 30,
+        color: colors[idx % colors.length]
+      }));
 
   return (
     <div className="p-4 space-y-4">

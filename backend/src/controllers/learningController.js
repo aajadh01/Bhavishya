@@ -2,13 +2,41 @@ import fs from 'fs';
 import path from 'path';
 import pdfParse from 'pdf-parse';
 import mammoth from 'mammoth';
-import { LearningProgress, Roadmap, JourneyState } from '../models/schemas.js';
-import { getTopicCurriculum } from '../services/aiEngine.js';
+import { LearningProgress, Roadmap, JourneyState, DiscoverProfile, SkillGap } from '../models/schemas.js';
+import { getTopicCurriculum, generatePersonalizedRoadmap, generateSkillGapAnalysis } from '../services/aiEngine.js';
+import { CAREER_DATABASE } from '../services/curatedCareers.js';
 
 export const getLearningOverview = async (req, res) => {
   try {
+    const journey = await JourneyState.findOne({ userId: req.userId });
+    const careerId = journey?.selectedCareerId || 'data-scientist-ai';
+    const career = CAREER_DATABASE.find(c => c.id === careerId) || CAREER_DATABASE[0];
+
+    // Ensure Roadmap exists for this selected career
+    let roadmap = await Roadmap.findOne({ userId: req.userId, careerId });
+    if (!roadmap) {
+      const discover = await DiscoverProfile.findOne({ userId: req.userId });
+      const generated = generatePersonalizedRoadmap(careerId, discover);
+      roadmap = await Roadmap.findOneAndUpdate(
+        { userId: req.userId, careerId },
+        {
+          $set: {
+            levels: generated.levels,
+            updatedAt: new Date()
+          }
+        },
+        { new: true, upsert: true }
+      );
+    }
+
     let progress = await LearningProgress.findOne({ userId: req.userId });
     if (!progress) {
+      // Dynamic baseline skill gains based on the selected career's required skills
+      const initialSkillGains = {};
+      (career.requiredSkills || []).forEach(s => {
+        initialSkillGains[s.name] = s.name.toLowerCase().includes('problem') ? 75 : 25;
+      });
+
       progress = await LearningProgress.create({
         userId: req.userId,
         enrolled: true,
@@ -16,28 +44,24 @@ export const getLearningOverview = async (req, res) => {
         openedLessons: [],
         quizScores: [],
         overallProgressPercentage: 0,
-        skillGains: {
-          'HTML/CSS': 20,
-          'JavaScript': 10,
-          'UI Design': 45,
-          'Problem Solving': 81,
-          'Creativity': 82,
-          'Communication': 65
-        }
+        skillGains: initialSkillGains
       });
     }
 
-    const journey = await JourneyState.findOne({ userId: req.userId });
-    const careerId = journey?.selectedCareerId || 'web-developer';
-    const roadmap = await Roadmap.findOne({ userId: req.userId, careerId });
+    // Dynamic Skill Gap
+    const skillGap = await SkillGap.findOne({ userId: req.userId, careerId });
 
     return res.json({
       success: true,
+      careerId,
+      careerTitle: career.title,
       progress,
       roadmap,
+      skillGap,
       canReassess: (progress.completedTopics || []).length >= 3
     });
   } catch (error) {
+    console.error('getLearningOverview error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -149,18 +173,20 @@ export const submitQuiz = async (req, res) => {
       date: new Date()
     });
 
-    const totalTopicsInCurriculum = 9; // Total across levels
+    const totalTopicsInCurriculum = 8;
     const overallProgress = Math.min(100, Math.round((completedSet.size / totalTopicsInCurriculum) * 100));
 
-    // Dynamic Skill Progression based on genuine quiz completion
-    const skillGains = {
-      'HTML/CSS': Math.min(85, 20 + completedSet.size * 18),
-      'JavaScript': Math.min(75, 10 + Math.floor(completedSet.size * 12)),
-      'UI Design': Math.min(80, 45 + completedSet.size * 8),
-      'Problem Solving': Math.min(95, 81 + completedSet.size * 3),
-      'Creativity': Math.min(95, 82 + completedSet.size * 3),
-      'Communication': Math.min(90, 65 + completedSet.size * 4)
-    };
+    // Dynamic Skill Progression based on career's required skills
+    const journey = await JourneyState.findOne({ userId: req.userId });
+    const careerId = journey?.selectedCareerId || 'data-scientist-ai';
+    const career = CAREER_DATABASE.find(c => c.id === careerId) || CAREER_DATABASE[0];
+
+    const updatedSkillGains = {};
+    (career.requiredSkills || []).forEach((s, idx) => {
+      const base = s.name.toLowerCase().includes('problem') || s.name.toLowerCase().includes('logic') ? 70 : 25;
+      const increment = completedSet.size * (15 - idx * 2);
+      updatedSkillGains[s.name] = Math.min(95, base + increment);
+    });
 
     progress = await LearningProgress.findOneAndUpdate(
       { userId: req.userId },
@@ -169,14 +195,13 @@ export const submitQuiz = async (req, res) => {
           completedTopics: Array.from(completedSet),
           quizScores,
           overallProgressPercentage: overallProgress,
-          skillGains,
+          skillGains: updatedSkillGains,
           updatedAt: new Date()
         }
       },
       { new: true, upsert: true }
     );
 
-    // Adaptive recommendation
     let adaptiveRecommendation = '';
     if (scorePercentage >= 80) {
       adaptiveRecommendation = 'Outstanding mastery (≥80%)! We recommend advancing directly to the next advanced topic or building the hands-on project.';
