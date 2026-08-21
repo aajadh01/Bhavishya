@@ -1,13 +1,11 @@
-import { GoogleGenAI } from '@google/genai';
-import { CAREER_DATABASE } from './curatedCareers.js';
-
-// Initialize Gemini Client only if a valid Google AI Studio key is provided
+// Initialize Gemini Client with user's Google GenAI API key
 const getGeminiClient = () => {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey.trim() === '' || !apiKey.startsWith('AIzaSy')) return null;
+  if (!apiKey || apiKey.trim() === '') return null;
   try {
-    return new GoogleGenAI({ apiKey });
+    return new GoogleGenAI({ apiKey: apiKey.trim() });
   } catch (e) {
+    console.warn('[Gemini AI] Init error:', e.message);
     return null;
   }
 };
@@ -950,50 +948,75 @@ HTML is the foundation of all websites on the internet.`,
   return topicsMap[topicId] || topicsMap['photo-composition'] || topicsMap['python-basics'];
 };
 
-// 8. Live AI Mentor Chat (Context-Aware Engine)
+// 8. Live AI Mentor Chat (Gemini 2.5 Flash / Context-Aware Engine)
 export const answerMentorChat = async (studentQuery, profile, careerTitle, currentTopic, progress) => {
-  const query = (studentQuery || '').trim().toLowerCase();
+  const query = (studentQuery || '').trim();
   const name = profile?.fullName ? profile.fullName.split(' ')[0] : 'friend';
-  const targetCareer = careerTitle || 'AI & Data Science';
+  const classLevel = profile?.classLevel || 'school student';
+  const targetCareer = careerTitle || 'AI Career Discovery';
 
-  // 1. Greetings (hello, hi, hey, greetings, good morning)
+  // Try live Gemini 2.5 Flash API first
+  const gemini = getGeminiClient();
+  if (gemini && query.length > 0) {
+    try {
+      const prompt = `You are the friendly, encouraging expert AI Mentor in the BHAVISHYA career discovery platform for Indian school students.
+Student: ${name} (${classLevel})
+Career Pathway: ${targetCareer}
+Current Topic: ${currentTopic || 'Foundational Concepts'}
+
+Student Query: "${query}"
+
+Provide a clear, accurate, conversational response in 2-3 engaging sentences tailored for a school student. Use simple analogies and emojis where appropriate.`;
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('AI timeout')), 3000)
+      );
+
+      const aiPromise = gemini.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt
+      });
+
+      const response = await Promise.race([aiPromise, timeoutPromise]);
+      if (response && response.text && response.text.trim().length > 0) {
+        return response.text.trim();
+      }
+    } catch (e) {
+      console.warn('[Gemini AI Mentor Live Fallback]:', e.message);
+    }
+  }
+
+  const qLower = query.toLowerCase();
+
+  // 1. Greetings
   if (
-    query === 'hi' || query === 'hii' || query === 'hiii' || query === 'hello' ||
-    query === 'hey' || query === 'heyy' || query.startsWith('good morning') ||
-    query.startsWith('good afternoon') || query.startsWith('good evening')
+    qLower === 'hi' || qLower === 'hii' || qLower === 'hiii' || qLower === 'hello' ||
+    qLower === 'hey' || qLower === 'heyy' || qLower.startsWith('good morning') ||
+    qLower.startsWith('good afternoon') || qLower.startsWith('good evening')
   ) {
-    return `Hello ${name}! 👋 How can I help you today on your **${targetCareer}** journey? Feel free to ask about foundational topics, project ideas, skill gaps, or subject choices! 🚀`;
+    return `Hello ${name}! 👋 How can I help you today on your **${targetCareer}** journey? Feel free to ask about foundational topics, project ideas, skill gaps, or camera/coding techniques! 🚀`;
   }
 
   // 2. What should I learn / start
-  if (query.includes('what should i learn') || query.includes('start') || query.includes('today') || query.includes('where to begin')) {
+  if (qLower.includes('what should i learn') || qLower.includes('start') || qLower.includes('today') || qLower.includes('where to begin')) {
     return `Hi ${name}! For **${targetCareer}**, I recommend starting with **${currentTopic || 'Level 1: Core Foundations'}** on your roadmap! Each interactive lesson takes just 10–15 minutes and includes an AI analogy, video guide, and quiz! 🌟`;
   }
 
   // 3. Project ideas
-  if (query.includes('project') || query.includes('idea') || query.includes('capstone')) {
+  if (qLower.includes('project') || qLower.includes('idea') || qLower.includes('capstone')) {
     return `Here is a fun project idea tailored for **${targetCareer}**, ${name}: Build a **Personalized Showcase & Interactive Portfolio** connecting your favorite hobbies! Would you like a step-by-step feature checklist for it? 💡`;
   }
 
-  // 4. Why is this skill / career important
-  if (query.includes('why') || query.includes('importance') || query.includes('scope') || query.includes('salary') || query.includes('future')) {
-    return `Great question! **${targetCareer}** is experiencing high demand in India and globally. Developing practical hands-on skills now gives you a massive head-start for university entrance, hackathons, and high-impact industry roles! 📈`;
+  // 4. Specific domain fallbacks
+  if (qLower.includes('camera')) {
+    return `A camera is an optical device that captures light through a lens and records it onto a digital sensor to produce still photos or videos! In photography, controlling light via Aperture, Shutter Speed, and ISO is the key to stunning shots. 📸`;
   }
-
-  // 5. Explanations (HTML, Python, Camera, Design, etc.)
-  if (query.includes('python')) {
-    return `Python is the #1 language for Data Science and AI because of its simple English-like syntax and powerful libraries like Pandas and TensorFlow! 🐍`;
+  if (qLower.includes('python')) {
+    return `Python is the #1 programming language for Data Science and AI because of its simple English-like syntax and powerful libraries like Pandas and TensorFlow! 🐍`;
   }
-  if (query.includes('html') || query.includes('tag')) {
+  if (qLower.includes('html') || qLower.includes('tag')) {
     return `HTML tags are like labeled building blocks for web pages (e.g. <h1> for headings, <p> for text, <a> for links). They tell the browser how to structure content! 🧱`;
   }
-  if (query.includes('photo') || query.includes('camera') || query.includes('iso') || query.includes('aperture')) {
-    return `In Photography, aperture controls background blur (depth of field), shutter speed freezes fast action, and ISO boosts light sensitivity! 📸`;
-  }
-  if (query.includes('figma') || query.includes('ui') || query.includes('design')) {
-    return `UI/UX design is all about clarity and ease-of-use. Using an 8pt grid, high-contrast colors, and consistent typography makes digital apps intuitive! 🎨`;
-  }
 
-  // General helpful response
   return `That's a thoughtful point, ${name}! In **${targetCareer}**, combining creative curiosity with regular hands-on practice is the secret to mastery. Keep exploring your roadmap topics, try out the practice quizzes, and feel free to ask me anything anytime! 🌟`;
 };
