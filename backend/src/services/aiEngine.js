@@ -1,14 +1,13 @@
 import { GoogleGenAI } from '@google/genai';
 import { CAREER_DATABASE } from './curatedCareers.js';
 
-// Initialize Gemini Client if API key is provided
+// Initialize Gemini Client only if a valid Google AI Studio key is provided
 const getGeminiClient = () => {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey.trim() === '') return null;
+  if (!apiKey || apiKey.trim() === '' || !apiKey.startsWith('AIzaSy')) return null;
   try {
     return new GoogleGenAI({ apiKey });
   } catch (e) {
-    console.warn('[Gemini AI] Initialization error:', e.message);
     return null;
   }
 };
@@ -43,7 +42,7 @@ Return a valid JSON object with:
 }`;
 
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('AI request timeout')), 3000)
+        setTimeout(() => reject(new Error('AI request timeout')), 1200)
       );
 
       const aiPromise = gemini.models.generateContent({

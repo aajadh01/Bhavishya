@@ -27,33 +27,35 @@ export const STAGE_ORDER = [
   'report'
 ];
 
-// Helper to determine the true furthest stage achieved by a student
+// High-speed parallel stage resolver
 export const resolveFurthestStage = async (userId) => {
   const completed = new Set();
 
-  const profile = await StudentProfile.findOne({ userId });
+  // Run all database checks concurrently in parallel (1 single round-trip)
+  const [profile, discover, assessment, challenge, careers, learning] = await Promise.all([
+    StudentProfile.findOne({ userId }),
+    DiscoverProfile.findOne({ userId }),
+    AssessmentResult.findOne({ userId }),
+    Challenge.findOne({ userId }),
+    CareerMatches.findOne({ userId }),
+    LearningProgress.findOne({ userId })
+  ]);
+
   if (profile && profile.fullName) completed.add('profile');
-
-  const discover = await DiscoverProfile.findOne({ userId });
   if (discover && (discover.hobbies?.length || discover.aboutMe)) completed.add('discover');
-
-  const assessment = await AssessmentResult.findOne({ userId });
   if (assessment && assessment.aptitudeScores?.overall !== undefined) completed.add('assessment');
-
-  const challenge = await Challenge.findOne({ userId });
   if (challenge && challenge.evaluation?.practical !== undefined) completed.add('challenge');
 
-  const careers = await CareerMatches.findOne({ userId });
   if (careers && careers.matches?.length) {
     completed.add('analysis');
     completed.add('careers');
     completed.add('why_career');
     completed.add('explorer');
+    completed.add('comparison');
     completed.add('skill_gap');
     completed.add('roadmap');
   }
 
-  const learning = await LearningProgress.findOne({ userId });
   if (learning && learning.enrolled) {
     completed.add('decision');
     completed.add('learning');
@@ -61,7 +63,6 @@ export const resolveFurthestStage = async (userId) => {
     if ((learning.completedTopics || []).length >= 3) completed.add('reassessment');
   }
 
-  // Determine resume stage
   let resumeStage = 'profile';
   if (!completed.has('profile')) resumeStage = 'profile';
   else if (!completed.has('discover')) resumeStage = 'discover';
@@ -85,35 +86,35 @@ export const resolveFurthestStage = async (userId) => {
 
 export const getJourneyState = async (req, res) => {
   try {
-    let journey = await JourneyState.findOne({ userId: req.userId });
-    const resolved = await resolveFurthestStage(req.userId);
+    const [journey, resolved] = await Promise.all([
+      JourneyState.findOne({ userId: req.userId }),
+      resolveFurthestStage(req.userId)
+    ]);
 
-    // Merge completed stages
     const mergedCompleted = Array.from(new Set([
       ...(journey?.completedStages || []),
       ...resolved.completedStages
     ]));
 
-    // Use furthest stage if user's stage was behind completed data
     const stageToUse = (journey?.currentStage && mergedCompleted.includes(journey.currentStage))
       ? resolved.currentStage
       : (journey?.currentStage || resolved.currentStage);
 
-    journey = await JourneyState.findOneAndUpdate(
+    const updatedJourney = await JourneyState.findOneAndUpdate(
       { userId: req.userId },
       {
         $set: {
           currentStage: stageToUse,
           completedStages: mergedCompleted,
           learningEnrolled: journey?.learningEnrolled !== undefined ? journey.learningEnrolled : null,
-          selectedCareerId: journey?.selectedCareerId || 'web-developer',
+          selectedCareerId: journey?.selectedCareerId || 'data-scientist-ai',
           updatedAt: new Date()
         }
       },
       { new: true, upsert: true }
     );
 
-    return res.json({ success: true, journey });
+    return res.json({ success: true, journey: updatedJourney });
   } catch (error) {
     console.error('getJourneyState error:', error);
     return res.status(500).json({ success: false, message: error.message });
@@ -123,7 +124,7 @@ export const getJourneyState = async (req, res) => {
 export const updateStage = async (req, res) => {
   try {
     const { stage, completedStage, selectedCareerId } = req.body;
-    let journey = await JourneyState.findOne({ userId: req.userId });
+    const journey = await JourneyState.findOne({ userId: req.userId });
 
     const completedSet = new Set(journey?.completedStages || []);
     if (completedStage) completedSet.add(completedStage);
@@ -131,17 +132,17 @@ export const updateStage = async (req, res) => {
     const updateData = {
       currentStage: stage || journey?.currentStage || 'profile',
       completedStages: Array.from(completedSet),
-      selectedCareerId: selectedCareerId || journey?.selectedCareerId || 'web-developer',
+      selectedCareerId: selectedCareerId || journey?.selectedCareerId || 'data-scientist-ai',
       updatedAt: new Date()
     };
 
-    journey = await JourneyState.findOneAndUpdate(
+    const updated = await JourneyState.findOneAndUpdate(
       { userId: req.userId },
       { $set: updateData },
       { new: true, upsert: true }
     );
 
-    return res.json({ success: true, journey });
+    return res.json({ success: true, journey: updated });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -149,7 +150,7 @@ export const updateStage = async (req, res) => {
 
 export const setLearningDecision = async (req, res) => {
   try {
-    const { decision } = req.body; // true = enrolled, false = explore only
+    const { decision } = req.body;
     const journey = await JourneyState.findOneAndUpdate(
       { userId: req.userId },
       {
